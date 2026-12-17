@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/src/the_music_tree_genre_kit/schemas/genre_graph.schema.json",
-  "title": "Semantic genre graph, contract 8",
+  "title": "Semantic genre graph, contract 9",
   "type": "object",
   "required": [
     "contractVersion",
@@ -15,7 +15,7 @@
     "contractVersion": {
       "type": "integer",
       "enum": [
-        8
+        9
       ]
     },
     "curationExportedOn": {
@@ -200,6 +200,7 @@
           "enum": [
             "classification",
             "derivation",
+            "expression",
             "influence",
             "succession"
           ]

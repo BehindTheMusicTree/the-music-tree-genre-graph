@@ -46,7 +46,7 @@ def with_derived_umbrellas(payload: Mapping[str, Any]) -> dict[str, Any]:
     return derived
 
 
-RELATION_TYPES = ("classification", "derivation", "influence", "succession")
+RELATION_TYPES = ("classification", "derivation", "expression", "influence", "succession")
 QUERY_RELATIONS = (
     "classification",
     "lineage",
@@ -54,6 +54,7 @@ QUERY_RELATIONS = (
     "derivation",
     "influence",
     "succession",
+    "expression",
     "restricted",
 )
 SELECTION_SCOPES = ("restricted", "extended", "expressions")
@@ -106,6 +107,7 @@ class GenreGraph:
         self._index_regional_ancestors()
         self._index_roots()
         self._index_regions()
+        self._validate_relation_scopes()
         self._validate_display_parents()
         self._children: dict[str, dict[str, frozenset[str]]] = {}
         for kind, parents in self._relations.items():
@@ -150,6 +152,10 @@ class GenreGraph:
                         f"Invalid classification scope: an overview cannot be classified under a non-overview genre: "
                         f"{child} -> {parent}"
                     )
+            elif kind == "expression":
+                if child == parent or child_ov or parent_ov:
+                    raise GraphValidationError(f"Invalid {kind} scope: {child} -> {parent}")
+                views = ()
             elif kind == "succession":
                 if child == parent or not (child_ov and parent_ov):
                     raise GraphValidationError(f"Invalid {kind} scope: {child} -> {parent}")
@@ -194,12 +200,13 @@ class GenreGraph:
             raise GraphValidationError(f"Not a lineage relation: {child} -> {parent}") from None
 
     def expression_parents(self, node_id: str) -> frozenset[str]:
-        """Lineage parents this node is a regional expression of."""
-        return frozenset(
+        """Originals this node is an identity expression of, plus regional lineage parents it is a boundary expression of."""
+        boundary = frozenset(
             parent
             for parent in self._relations["lineage"][node_id]
             if self._edge_kind[(node_id, parent)] == "expression"
         )
+        return boundary | self._relations["expression"][node_id]
 
     def _index_regional_ancestors(self) -> None:
         regional = self._relations["membership"]
@@ -278,6 +285,10 @@ class GenreGraph:
             else:
                 raise GraphValidationError(f"Genre without region or global root: {node}", paths=[(node,)])
             for parent in parents:
+                if state[parent] != state[node]:
+                    raise GraphValidationError(
+                        f"Invalid classification scope: {node} -> {parent}", paths=[(node, parent)]
+                    )
                 kind = self._boundary(node, parent, own_regions=bool(own), regions=regions, state=state)
                 edge_kind[(node, parent)] = kind
         self._regions, self._state, self._edge_kind = regions, state, edge_kind
@@ -285,8 +296,6 @@ class GenreGraph:
     def _boundary(self, node, parent, *, own_regions, regions, state) -> str:
         if state[node] == "global":
             return "restricted"
-        if state[parent] == "global":
-            return "expression"
         if not own_regions:
             return "restricted"
         child_regions, parent_regions = regions[node], regions[parent]
@@ -299,6 +308,39 @@ class GenreGraph:
                 f"Genre is broader than its classification parent: {node} -> {parent}", paths=[(node, parent)]
             )
         return "expression"
+
+    def _validate_relation_scopes(self) -> None:
+        """Derivation and identity against the resolved scopes; classification is checked while states are indexed."""
+        lineage = self._relations["lineage"]
+        for child in sorted(self._nodes):
+            if self._is_overview(child):
+                continue
+            for parent in sorted(self._relations["derivation"][child]):
+                if self.state(child) != "regional":
+                    raise GraphValidationError(
+                        f"Derivation requires a regional child: {child} -> {parent}", paths=[(child, parent)]
+                    )
+                if parent in lineage[child]:
+                    raise GraphValidationError(
+                        f"Derivation duplicates classification: {child} -> {parent}", paths=[(child, parent)]
+                    )
+            origins = sorted(self._relations["expression"][child])
+            if len(origins) > 1:
+                raise GraphValidationError(f"Expression has several originals: {child}", paths=[(child,)])
+            for parent in origins:
+                if self.state(child) != "regional" or self.state(parent) != "global":
+                    raise GraphValidationError(
+                        f"Invalid expression scope: {child} -> {parent}", paths=[(child, parent)]
+                    )
+                clashes = [
+                    kind
+                    for kind in ("classification", "derivation", "influence")
+                    if parent in self._relations[kind][child]
+                ]
+                if clashes:
+                    raise GraphValidationError(
+                        f"Expression duplicates {clashes[0]}: {child} -> {parent}", paths=[(child, parent)]
+                    )
 
     def _validate_display_parents(self) -> None:
         for node, data in self._nodes.items():
@@ -360,14 +402,16 @@ class GenreGraph:
         self._children["restricted"] = {node: frozenset(values) for node, values in children.items()}
 
     def _index_access(self) -> None:
-        """Access climbs every lineage edge, then the regions of the node and their ancestors.
+        """Access climbs every lineage and identity edge, then the regions of the node and their ancestors.
 
-        An expression therefore reaches the lineage of its parent but never the parent's regions.
+        An expression therefore reaches the lineage of its original but never the original's regions.
         Ancestors are computed once, parents first.
         """
-        parents_by_node = self._relations["lineage"]
+        parents_by_node = {
+            node: self._relations["lineage"][node] | self._relations["expression"][node] for node in self._nodes
+        }
         lineage: dict[str, frozenset[str]] = {}
-        for node in self.classification_order:
+        for node in topological_order(parents_by_node, "access"):
             found: set[str] = set()
             for parent in parents_by_node[node]:
                 found.add(parent)

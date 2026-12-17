@@ -1389,6 +1389,65 @@ def test_stale_contract_payload_requires_reimport(dataset, monkeypatch):
         merge_graph_nodes(key=dataset.key, source="a", target="b", provenance={}, expected_revision=dataset.revision)
 
 
+def contract_8_payload(payload):
+    """The shape v8 stored: regional genres classified under global parents and no identity links."""
+    legacy = deepcopy(payload)
+    legacy["contractVersion"] = 8
+    for edge in legacy["relations"]:
+        if edge["type"] == "expression":
+            edge["type"] = "classification"
+    return legacy
+
+
+def store_as_contract_8(legacy):
+    """Point the dataset at a new v8 archive, as a deployment before contract 9 left it.
+
+    Existing archives stay immutable, so the v9 revision is kept beside the legacy one.
+    """
+    revision = uuid4()
+    GenreGraphRevision.objects.create(dataset_id="reference", revision=revision, payload=legacy)
+    GenreGraphDataset.objects.filter(pk="reference").update(revision=revision, contract_version=8)
+    return GenreGraphDataset.objects.get(pk="reference")
+
+
+def test_v8_payloads_are_rejected_by_readers_and_restores(dataset, payload):
+    legacy = contract_8_payload(payload)
+    archived = store_as_contract_8(legacy)
+    with pytest.raises(GraphValidationError, match="re-import required"):
+        storage.load_stored_graph(legacy, key="reference")
+    with pytest.raises(GraphValidationError, match="re-import required"):
+        restore_graph(key="reference", revision=archived.revision, expected_revision=archived.revision)
+
+
+def test_stale_or_invalid_candidates_leave_a_v8_revision_untouched(dataset, payload):
+    legacy = contract_8_payload(payload)
+    current = store_as_contract_8(legacy)
+    accesses = GenreGraphAccess.objects.filter(dataset_id="reference").count()
+    with pytest.raises(GraphRevisionConflict):
+        replace_graph(key="reference", payload=payload, expected_revision=uuid4())
+    with pytest.raises(GraphValidationError, match="Invalid graph contract"):
+        replace_graph(key="reference", payload=legacy, expected_revision=current.revision)
+    after = GenreGraphDataset.objects.get(pk="reference")
+    assert after.revision == current.revision
+    assert after.contract_version == 8
+    assert GenreGraphRevision.objects.get(revision=current.revision).payload == legacy
+    assert GenreGraphAccess.objects.filter(dataset_id="reference").count() == accesses
+
+
+def test_reviewed_v9_replacement_rebuilds_indexes_and_keeps_the_v8_archive(dataset, payload):
+    accesses = GenreGraphAccess.objects.filter(dataset_id="reference").count()
+    legacy = contract_8_payload(payload)
+    archived = store_as_contract_8(legacy)
+    updated = replace_graph(key="reference", payload=deepcopy(payload), expected_revision=archived.revision)
+    updated.refresh_from_db()
+    assert updated.contract_version == GRAPH_CONTRACT_VERSION == 9
+    assert updated.revision != archived.revision
+    assert storage.current_payload(updated) == payload
+    assert GenreGraphRevision.objects.get(revision=archived.revision).payload == legacy
+    assert GenreGraphAccess.objects.filter(dataset_id="reference").count() == accesses
+    assert node_of("reference", "jamaican-dub").state == "regional"
+
+
 def test_expressions_scope_without_descendants_selects_nothing(dataset):
     node = node_of(dataset.key, "dub")
     assert not select_tracks(Track.objects.all(), node=node, scope="expressions", include_descendants=False).exists()
