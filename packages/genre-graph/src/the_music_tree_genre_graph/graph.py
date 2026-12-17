@@ -68,8 +68,7 @@ class GenreGraph:
     non-overview genre has regions (``regions``): its own overviews by membership or, when it has none,
     those inherited from its regional lineage parents. A genre with regions is regional; without, it is
     global and must descend from a listed global root. An overview is always regional and is its own region. A lineage edge is computed as restricted
-    (the child stays inside the parent's region) or an expression (the child leaves it, or a
-    regional genre sits under a global one). ``derivation`` and ``influence`` are descriptive only.
+    (the child stays inside the parent's region) or an expression (the child leaves it). ``derivation`` and ``influence`` are descriptive only.
 
     ``succession`` (predecessor overview to successor overview) is not containment: boundary and umbrella checks
     ignore it, while access, selection and region reduction climb it like a membership.

@@ -74,7 +74,7 @@ All values are computed, in classification order (parents first). A supplied
 3. **State** (`GenreGraph.state`): `regional` when `R(n)` is non-empty; `global` when
    `R(n)` is empty and `n` is a listed root or all its parents are global. Anything
    else is rejected ("genre without region or root"). An overview is always `regional` (`R(overview) = {overview}`); it is never a parent in the lineage view. A genre
-   without region that has both global and regional parents is regional.
+   Classification parents share the child's state, so a genre never has both global and regional classification parents.
 4. **Edge kind** (`GenreGraph.edge_kind(child, parent)`), with `r ⊑ s` meaning `r = s` or
    `s` is a regional-membership ancestor of `r`:
 

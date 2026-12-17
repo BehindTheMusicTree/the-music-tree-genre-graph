@@ -1438,6 +1438,8 @@ def test_reviewed_v9_replacement_rebuilds_indexes_and_keeps_the_v8_archive(datas
     accesses = GenreGraphAccess.objects.filter(dataset_id="reference").count()
     legacy = contract_8_payload(payload)
     archived = store_as_contract_8(legacy)
+    # Drop the access rows the v8 dataset had: the replacement must rebuild them rather than keep what it finds.
+    GenreGraphAccess.objects.filter(dataset_id="reference").delete()
     updated = replace_graph(key="reference", payload=deepcopy(payload), expected_revision=archived.revision)
     updated.refresh_from_db()
     assert updated.contract_version == GRAPH_CONTRACT_VERSION == 9
@@ -1445,6 +1447,12 @@ def test_reviewed_v9_replacement_rebuilds_indexes_and_keeps_the_v8_archive(datas
     assert storage.current_payload(updated) == payload
     assert GenreGraphRevision.objects.get(revision=archived.revision).payload == legacy
     assert GenreGraphAccess.objects.filter(dataset_id="reference").count() == accesses
+    assert GenreGraphAccess.objects.filter(
+        dataset_id="reference",
+        scope="extended",
+        ancestor=node_of("reference", "dub"),
+        descendant=node_of("reference", "jamaican-dub"),
+    ).exists()
     assert node_of("reference", "jamaican-dub").state == "regional"
 
 
