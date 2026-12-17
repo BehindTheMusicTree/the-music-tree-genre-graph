@@ -9,6 +9,17 @@ Entries before the release-please adoption were written manually. Changes that r
 (`hear-the-music-tree-api`, `grow-the-music-tree-api`) to update its own code are marked as breaking
 (`feat!:` / `BREAKING CHANGE:`).
 
+## [0.83.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/v0.82.0...v0.83.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **graph:** enforce scope rules and add expression relation ([#403](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/403))
+
+### Features
+
+* **graph:** enforce scope rules and add expression relation ([#403](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/403)) ([835f0fd](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/835f0fde94144ab6b3c7cc147a13cdb5faa1182e))
+
 ## [0.82.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/v0.81.0...v0.82.0) (2026-12-10)
 
 
