@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.11.0...graph-v0.12.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **graph:** enforce scope rules and add expression relation ([#403](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/403))
+
+### Features
+
+* **graph:** enforce scope rules and add expression relation ([#403](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/403)) ([835f0fd](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/835f0fde94144ab6b3c7cc147a13cdb5faa1182e))
+
 ## [0.11.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.10.0...graph-v0.11.0) (2026-12-10)
 
 
