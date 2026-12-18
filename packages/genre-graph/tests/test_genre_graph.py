@@ -1030,6 +1030,15 @@ def test_d03_descriptive_cycle_is_rejected(payload, kind):
         GenreGraph(payload)
 
 
+def test_mutual_regional_expressions_are_a_cycle(payload):
+    payload["relations"] += [
+        relation("breton-rock", "french-reggae-child", "expression"),
+        relation("french-reggae-child", "breton-rock", "expression"),
+    ]
+    with pytest.raises(GraphValidationError, match="Cycle in access"):
+        GenreGraph(payload)
+
+
 def test_contract_6_requires_is_overview_on_every_node(payload):
     del node(payload, "dub")["isOverview"]
     with pytest.raises(GraphValidationError, match=r"Invalid graph contract at nodes\.\d+"):
