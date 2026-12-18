@@ -36,8 +36,8 @@ Currently this project has a solo maintainer, but the role may expand as the pro
 #### Installation
 
 ```bash
-git clone https://github.com/BehindTheMusicTree/the-music-tree-genre-kit.git
-cd the-music-tree-genre-kit
+git clone https://github.com/BehindTheMusicTree/the-music-tree-genre-graph.git
+cd the-music-tree-genre-graph
 uv sync
 ```
 
