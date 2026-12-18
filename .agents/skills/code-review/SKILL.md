@@ -16,7 +16,6 @@ Flag any PR that:
 
 ## Contracts
 
-- `src/the_music_tree_genre_kit/schemas/genre_tree.schema.json` is the Gold genre-tree contract, pinned by path and by tag by consumers that vendor it. Changes ship in a release before any consumer updates its copy.
 - `genre_graph.schema.json` in the package is the graph contract; its `$id` is an identifier and must not change silently.
 - Graph releases are tagged `graph-v<version>` and published to PyPI through `.github/genre-graph-release-policy.json`. Historical tags stay as they are.
 

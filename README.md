@@ -25,8 +25,7 @@ bash scripts/check-graph-distributions.sh 3.12   # or 3.14
 
 ## Gold genre-tree schema
 
-`src/the_music_tree_genre_kit/schemas/genre_tree.schema.json` is the JSON Schema of the Gold genre-tree
-export. It is kept at this path because consumers vendor it by path and tag; no code in this repository loads it.
+The JSON Schema of the Gold genre-tree export is owned by `grow-the-music-tree-api` (`packages/genre-kit`). Releases up to `v0.84.1` still carry the copy at `src/the_music_tree_genre_kit/schemas/genre_tree.schema.json` for pinned consumers.
 
 ## Development
 
