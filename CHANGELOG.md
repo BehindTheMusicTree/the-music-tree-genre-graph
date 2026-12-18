@@ -9,6 +9,13 @@ Entries before the release-please adoption were written manually. Changes that r
 (`hear-the-music-tree-api`, `grow-the-music-tree-api`) to update its own code are marked as breaking
 (`feat!:` / `BREAKING CHANGE:`).
 
+## [0.84.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/v0.83.0...v0.84.0) (2026-12-18)
+
+
+### Features
+
+* **genre-graph:** add optional place anchor on overviews ([#405](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/405)) ([584f64f](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/584f64f6a76d5f765540c05de8f5f68e2711040a))
+
 ## [0.83.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/v0.82.0...v0.83.0) (2026-12-17)
 
 
