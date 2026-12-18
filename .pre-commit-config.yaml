@@ -10,7 +10,7 @@ repos:
       - id: check-merge-conflict
       - id: end-of-file-fixer
         # Frozen fixture: tests compare its sha256 (test_genre_graph_observations).
-        exclude: ^tests/fixtures/genre_graph/observed-additional-children\.json$
+        exclude: ^packages/genre-graph/tests/fixtures/genre_graph/observed-additional-children\.json$
       - id: trailing-whitespace
 
   # Tool versions come from uv.lock; `python -m` never falls back to a globally installed binary.

@@ -7,9 +7,10 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 consumer_dir="$(mktemp -d)"
 trap 'rm -rf "$consumer_dir"' EXIT
 
-cp "$repo_root"/tests/test_genre_{graph,graph_observations}.py "$consumer_dir/"
+tests_dir="$repo_root/packages/genre-graph/tests"
+cp "$tests_dir"/test_genre_graph.py "$tests_dir"/test_genre_graph_observations.py "$consumer_dir/"
 mkdir -p "$consumer_dir/fixtures"
-cp -R "$repo_root/tests/fixtures/genre_graph" "$consumer_dir/fixtures/"
+cp -R "$tests_dir/fixtures/genre_graph" "$consumer_dir/fixtures/"
 cd "$consumer_dir"
 printf "[pytest]\n" > pytest.ini
 for graph_artifact in "$repo_root"/dist/genre-graph/the_music_tree_genre_graph-*.{whl,tar.gz}; do
@@ -31,17 +32,3 @@ graph.load_genre_graph_schema()
     test_genre_graph.py test_genre_graph_observations.py
   rm -rf .venv
 done
-
-if [[ "$graph_python" == "3.14" ]]; then
-  # The wheel supplies the unpublished dependency explicitly; no workspace source is inherited.
-  cp -R "$repo_root/tests" ./tests
-  for kit_artifact in "$repo_root"/dist/kit/the_music_tree_genre_kit-*.{whl,tar.gz}; do
-    uv venv --python "$graph_python" .venv
-    uv pip install --python .venv/bin/python "$kit_artifact" \
-      "$repo_root"/dist/genre-graph/the_music_tree_genre_graph-*.whl \
-      'psycopg[binary]' pytest==8.1.1 pytest-django==4.8.0
-    .venv/bin/python -m pytest --rootdir=. -c pytest.ini -p no:cacheprovider \
-      --ds=tests.settings tests/test_genre_graph_storage.py
-    rm -rf .venv
-  done
-fi

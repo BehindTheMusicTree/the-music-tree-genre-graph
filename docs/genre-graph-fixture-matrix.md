@@ -1,6 +1,6 @@
 # Graph v2 witness matrix
 
-This matrix is synthetic. The musical names (Reggae, Dub, Breton rock…) are not an approved curation: they serve as graph shapes. The C/X/M/R/E IDs are referenced by test names in the kit and in consumers (pipelines, grow, infrastructure, app-kit, genre-tree-view, frontend). See `docs/genre-graph-v2.md` §Fixtures and validation.
+This matrix is synthetic. The musical names (Reggae, Dub, Breton rock…) are not an approved curation: they serve as graph shapes. The C/X/M/R/E IDs are referenced by test names in the graph tests and in consumers (pipelines, grow, infrastructure, app-kit, genre-tree-view, frontend). See `docs/genre-graph-v2.md` §Fixtures and validation.
 
 Reconstructed on 2026-11-19 from the working logs of November 13–14, 2026; the source plan was never committed.
 

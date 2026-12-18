@@ -1,53 +1,28 @@
-[project]
-name = "the-music-tree-genre-kit"
-version = "0.84.1"
-description = "Shared genre/tag/criteria/tree Django library for hear-the-music-tree-api and grow-the-music-tree-api"
-readme = "README.md"
-license = { file = "LICENSE" }
-authors = [
-    { name = "mignot", email = "garcia.andreas.1991@gmail.com" }
-]
-requires-python = ">=3.14"
-dependencies = [
-    # ~= keeps the next minor out; the graph release PR rewrites this version (generic extra-file).
-    "the-music-tree-genre-graph~=0.13.1",  # x-release-please-version
-    "Django>=5.2.8,<5.3",
-    "djangorestframework>=3.15.1,<4",
-    # Pinned by tag rather than commit SHA to avoid uv's git-ref conflict when other
-    # repos (e.g. grow-the-music-tree-api) also pin api-kit by tag — uv.lock still
-    # records the resolved commit hash.
-    "the-music-tree-api-kit @ git+https://github.com/BehindTheMusicTree/the-music-tree-api-kit.git@v0.12.9",
-]
+# Virtual workspace root: tooling only. The publishable package lives in packages/genre-graph.
+[tool.uv.workspace]
+members = ["packages/genre-graph"]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "django-stubs==5.2.1",
     "mypy==1.18.2",
     "packaging",
     "pre-commit==4.5.1",
     "pytest==8.1.1",
     "pytest-cov==7.0.0",
-    "pytest-django==4.8.0",
     "ruff==0.15.9",
+    "the-music-tree-genre-graph",
 ]
 
-[build-system]
-requires = ["uv_build>=0.11.28,<0.12.0"]
-build-backend = "uv_build"
+[tool.uv.sources]
+the-music-tree-genre-graph = { workspace = true }
 
 [tool.ruff]
 # Shared rule set vendored from hear-the-music-tree-api/baselines/ruff.toml.
 extend = "baselines/ruff.toml"
-extend-exclude = ["**/migrations"]
-
-[tool.ruff.lint.per-file-ignores]
-# Deferred imports are used deliberately across Django models and serializers, mirroring hear-api.
-"src/**" = ["PLC0415"]
 
 [tool.mypy]
-files = ["src", "packages/genre-graph/src"]
+files = ["packages/genre-graph/src"]
 python_version = "3.14"
-plugins = ["mypy_django_plugin.main"]
 warn_unused_configs = true
 ignore_missing_imports = true
 check_untyped_defs = false
@@ -74,34 +49,18 @@ disable_error_code = [
     "var-annotated",
 ]
 
-[tool.django-stubs]
-django_settings_module = "tests.fixture_settings"
-
-[[tool.mypy.overrides]]
-module = "the_music_tree_genre_kit.migrations.*"
-ignore_errors = true
-
 [[tool.mypy.overrides]]
 module = "pytest"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
-DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["packages/genre-graph/tests"]
 addopts = "--cov --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml"
 
 [tool.coverage.run]
-source = ["src", "packages/genre-graph/src"]
-omit = ["*/migrations/*"]
+source = ["packages/genre-graph/src"]
 
 [tool.coverage.report]
 fail_under = 85
 show_missing = true
 exclude_also = ["if TYPE_CHECKING:"]
-
-[tool.uv.workspace]
-members = ["packages/genre-graph"]
-
-[tool.uv.sources]
-the-music-tree-genre-graph = { workspace = true }
