@@ -1,6 +1,6 @@
-# the-music-tree-genre-kit
+# the-music-tree-genre-graph
 
-[![Test](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/actions/workflows/ci.yml)
+[![Test](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/actions/workflows/ci.yml/badge.svg)](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/actions/workflows/ci.yml)
 
 This repository now ships the pure semantic genre graph only: the `the-music-tree-genre-graph` package in
 [`packages/genre-graph`](packages/genre-graph). The Django genre/tag/criteria kit that used to live here

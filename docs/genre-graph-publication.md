@@ -9,7 +9,7 @@ The former Django kit is no longer released from here (it was absorbed by `grow-
 ## Setup
 
 Configure the PyPI Trusted Publisher for `the-music-tree-genre-graph` with owner
-`BehindTheMusicTree`, repository `the-music-tree-genre-kit`, workflow filename
+`BehindTheMusicTree`, repository `the-music-tree-genre-graph`, workflow filename
 `release.yml`, and environment `pypi`. This external setup is not verified by local
 checks. No API token is used. Changes to repository environment settings go through
 `github-config` under the organization's existing policy.
