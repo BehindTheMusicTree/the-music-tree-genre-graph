@@ -1330,6 +1330,22 @@ def test_merge_graph_nodes_retires_the_source_and_moves_attributions(dataset):
     assert set(effective_attributions(key=dataset.key).values_list("node__identity", flat=True)) == {ref("dub")}
 
 
+def test_merge_graph_nodes_replace_hands_the_source_placement_to_the_target(dataset):
+    merged = merge_graph_nodes(
+        key=dataset.key,
+        source=ref("roots"),
+        target=ref("dub"),
+        provenance=provenance("replace-roots-dub"),
+        expected_revision=dataset.revision,
+        operation="replace",
+    )
+    assert merged.revision != dataset.revision
+    stored = GenreGraph(current_payload(merged))
+    assert ref("roots") not in stored.node_ids
+    original = GenreGraph(current_payload(dataset))
+    assert stored.parents(ref("dub"), "classification") == original.parents(ref("roots"), "classification")
+
+
 def test_merge_graph_nodes_is_idempotent_and_checks_the_revision(dataset):
     merged = merge_graph_nodes(
         key=dataset.key,
