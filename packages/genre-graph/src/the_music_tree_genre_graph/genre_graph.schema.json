@@ -47,6 +47,31 @@
       "pattern": "^(Q[1-9][0-9]*|LOCAL:[a-z0-9]+(?:-[a-z0-9]+)*)$",
       "maxLength": 255
     },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "isOngoing"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^Q[1-9][0-9]*$"},
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["country", "admin_unit", "city", "cultural_region", "macro_region"]},
+        "startYear": {"type": "integer", "not": {"const": 0}},
+        "endYear": {"type": "integer", "not": {"const": 0}},
+        "isOngoing": {"type": "boolean"},
+        "enclosing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^Q[1-9][0-9]*$"},
+            "name": {"type": "string", "minLength": 1}
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"isOngoing": {"const": true}}}, "then": {"not": {"required": ["endYear"]}}}
+      ]
+    },
     "provenance": {
       "type": "object",
       "required": [
@@ -94,6 +119,9 @@
         },
         "displayParentId": {
           "$ref": "#/$defs/identity"
+        },
+        "place": {
+          "$ref": "#/$defs/place"
         },
         "side": {
           "type": "string",
@@ -176,6 +204,22 @@
             "required": [
               "isUmbrella"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isOverview": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "place"
+              ]
+            }
           }
         }
       ]
