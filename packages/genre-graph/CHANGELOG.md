@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.12.0...graph-v0.13.0) (2026-12-18)
+
+
+### Features
+
+* **genre-graph:** add optional place anchor on overviews ([#405](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/405)) ([584f64f](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/584f64f6a76d5f765540c05de8f5f68e2711040a))
+
 ## [0.12.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.11.0...graph-v0.12.0) (2026-12-17)
 
 
