@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.14.0...graph-v0.14.1) (2026-12-18)
+
+
+### Documentation
+
+* **genre-graph:** point active references to the renamed repository ([#417](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/issues/417)) ([b88e15f](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/commit/b88e15f198e8db14b103bc57857614200a72017f))
+
 ## [0.14.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.13.1...graph-v0.14.0) (2026-12-18)
 
 
