@@ -492,13 +492,18 @@ class GenreGraph:
             result.update((child, parent) for parent in parents - redundant)
         return frozenset(result)
 
-    def merged(self, source: str, target: str, provenance: Mapping[str, str]) -> GenreGraph:
+    def merged(
+        self, source: str, target: str, provenance: Mapping[str, str], *, operation: str = "merge"
+    ) -> GenreGraph:
         """Return the graph where ``source`` is absorbed by ``target``.
 
-        Idempotent: once ``source`` is gone the graph is returned unchanged. Relations and
-        display parents of ``source`` move to ``target``. A merge may not change the global
-        state of any other node; a root merged into its descendant passes its rootship on.
+        Idempotent: once ``source`` is gone the graph is returned unchanged. The placement keeper keeps its
+        classification parents, display anchor, scene and global root status: ``merge`` keeps the target's, ``replace``
+        hands the source's to the target. The other identity's classification parents are dropped. Children and other
+        relations of ``source`` move to ``target``. A merge may not change the global state of any other node.
         """
+        if operation not in ("merge", "replace"):
+            raise GraphValidationError(f"Unknown merge operation: {operation}")
         if target not in self._nodes:
             raise GraphValidationError(f"Unknown merge target: {target}")
         if source not in self._nodes:
@@ -508,6 +513,12 @@ class GenreGraph:
         if self._is_overview(source) != self._is_overview(target):
             raise GraphValidationError(f"Cannot merge an overview and a non-overview: {source} -> {target}")
         payload = self.to_payload()
+        replace = operation == "replace"
+        loser = target if replace else source
+        source_node, target_node = self._nodes[source], self._nodes[target]
+        scenes = {scene for scene in (source_node.get("scene"), target_node.get("scene")) if scene}
+        if len(scenes) > 1:
+            raise GraphValidationError(f"Merging {source} into {target} joins different scenes: {sorted(scenes)}")
 
         def remap(node: str) -> str:
             return target if node == source else node
@@ -515,6 +526,10 @@ class GenreGraph:
         def key(relation: dict) -> tuple[str, str, str]:
             return relation["childId"], relation["parentId"], relation["type"]
 
+        # The loser's classification parents are dropped: only the placement keeper's placement survives.
+        payload["relations"] = [
+            r for r in payload["relations"] if not (r["type"] == "classification" and r["childId"] == loser)
+        ]
         untouched = {key(r) for r in payload["relations"] if source not in (r["childId"], r["parentId"])}
         relations: list[dict] = []
         seen = set(untouched)
@@ -530,20 +545,26 @@ class GenreGraph:
         relations = [
             r for r in relations if r["type"] != "succession" or (r["childId"], r["parentId"]) not in classified
         ]
-        source_display = self._nodes[source].get("displayParentId")
+        source_display = source_node.get("displayParentId")
+        keeper_display = source_display if replace else target_node.get("displayParentId")
         nodes = []
         for node in payload["nodes"]:
             if node["id"] == source:
                 continue
-            if node.get("displayParentId") == source:
-                if node["id"] == target and source_display and source_display != target:
-                    node["displayParentId"] = source_display
-                elif node["id"] == target:
-                    del node["displayParentId"]
-                else:
-                    node["displayParentId"] = target
+            if node["id"] == target:
+                node.pop("displayParentId", None)
+                if keeper_display and keeper_display not in (source, target):
+                    node["displayParentId"] = keeper_display
+                if scenes:
+                    node["scene"] = next(iter(scenes))
+            elif node.get("displayParentId") == source:
+                node["displayParentId"] = target
             nodes.append(node)
-        roots = [root for root in payload["globalRoots"] if root["nodeId"] != source]
+        roots = [
+            root
+            for root in payload["globalRoots"]
+            if root["nodeId"] != source and not (replace and root["nodeId"] == target)
+        ]
         if source in self._roots:
             if all(root["nodeId"] != target for root in roots):
                 roots.append({"nodeId": target, "provenance": dict(provenance)})

@@ -762,10 +762,15 @@ def test_merged_rejects_a_root_that_would_become_a_regional_member(payload):
         GenreGraph(payload).merged(ref("reggae"), ref("french-reggae"), merge_provenance())
 
 
-def test_merged_rejects_a_regional_target_that_would_take_a_global_parent(payload):
-    with pytest.raises(GraphValidationError, match="Invalid classification scope") as caught:
+def test_merge_into_a_regional_target_moves_expressions_to_a_regional_original_and_is_refused(payload):
+    with pytest.raises(GraphValidationError, match="Invalid expression scope") as caught:
         GenreGraph(payload).merged(ref("reggae-fusion"), ref("french-reggae"), merge_provenance())
-    assert caught.value.paths == ((ref("french-reggae"), ref("reggae")),)
+    assert caught.value.paths == ((ref("french-reggae-fusion"), ref("french-reggae")),)
+
+
+def test_replace_hands_a_global_original_to_a_regional_target_and_is_refused(payload):
+    with pytest.raises(GraphValidationError, match="Invalid expression scope"):
+        GenreGraph(payload).merged(ref("reggae-fusion"), ref("french-reggae"), merge_provenance(), operation="replace")
 
 
 def test_merged_overview_recomputes_umbrella(payload):
