@@ -21,9 +21,9 @@ An overview may carry an optional `place` anchor: the Wikidata place it is about
 | Child → parent relation | Scope | Role |
 | --- | --- | --- |
 | `classification` | Non-overview → non-overview of the same scope (global to global, regional to regional), non-overview → overview, overview → overview | A genre target is the lineage; an overview target is geography |
-| `derivation` | Regional non-overview → non-overview of any scope, acyclic, never also a `classification` parent | Historical filiation; descriptive, no access |
+| `derivation` | Non-overview → non-overview of any scope (global or regional on either side), acyclic, never also a `classification` parent | Historical filiation; descriptive, no access, no song precedence |
 | `influence` | Non-overview → non-overview, any pair, acyclic | Influence; descriptive, no access |
-| `expression` | Regional non-overview → global non-overview, one original per child, never also a `classification`, `derivation` or `influence` parent | Identity of a regional expression; not curation, scope or placement |
+| `expression` | Regional non-overview → non-overview of any scope (global or regional original), one original per child, never also a `classification`, `derivation` or `influence` parent | Regional expression of a style: the original's lineage and song precedence, never its regions |
 | `succession` | Overview → overview, distinct, never also a `classification`; acyclic with `membership` | Predecessor overview → successor overview; not containment |
 
 An overview cannot be classified under a non-overview genre, and no classification crosses scopes (regional copies included). `parents`, `children`, `ancestors`
@@ -35,7 +35,7 @@ and `descendants` take a view name:
 | `lineage` | `classification` with a genre target; each edge is computed `restricted` or `expression` |
 | `membership` | `classification` with an overview target |
 | `derivation`, `influence`, `succession` | The payload relations of the same name |
-| `expression` | The payload `expression` relations (regional → global original) |
+| `expression` | The payload `expression` relations (regional → global or regional original) |
 | `restricted` | Computed: `membership` and `succession` plus the `restricted` lineage edges |
 
 `derivation` implies influence, so the validator rejects an explicit `influence`
@@ -49,16 +49,16 @@ Use `the-music-tree-genre-graph` 0.12.0 or later with this contract. Upgrade the
 package explicitly in every consumer that resolves it. Regenerate
 older snapshots that pair derivation with explicit influence before validating them
 with the new runtime. Replay an affected archived revision under its original
-runtime, or import a corrected snapshot as a new revision. Contract 9 also rejects a derivation
-from a global child and a derivation that shares a pair with a classification; correct such
-snapshots before validating them.
+runtime, or import a corrected snapshot as a new revision. Contract 9 accepts a derivation or influence in any scope and an expression of a regional original;
+it still rejects a derivation that shares a pair with a classification. Contract 9 needs the graph
+release that ships these rules; an older validator rejects such payloads.
 
 A regional expression is a regional genre whose identity is one global original, carried by an
 explicit `expression` relation (French country → Country). Before contract 9 it was a classification
 under its style, which had replaced the former `expression_style` relation in contract 4. Contract 4
 removed `anchoring` and the `expression` node kind; contract 5 replaces
 `regional_membership` with `classification` to an overview and renames
-`canonicalRoots` to `globalRoots` and the `canonical` state to `global`. Contract 6 replaces the node `kind` by the required boolean `isOverview`; an overview is always `regional` and is its own region. Contract 7 adds the `succession` relation: a historical overview points to the overview that replaced it (the USSR to Russia). It is not containment, so the "broader than its classification parent" check and the overview `isUmbrella` rule ignore it, while access, selection, normalization and region reduction climb it like a membership. Contract 8 removes `overviewType` and `overviewProvenance`; an overview is umbrella exactly when it has a membership child. Contract 9 adds the `expression` relation, takes the regional expression identity out of classification, and rejects any classification across scopes and any derivation not starting from a regional child.
+`canonicalRoots` to `globalRoots` and the `canonical` state to `global`. Contract 6 replaces the node `kind` by the required boolean `isOverview`; an overview is always `regional` and is its own region. Contract 7 adds the `succession` relation: a historical overview points to the overview that replaced it (the USSR to Russia). It is not containment, so the "broader than its classification parent" check and the overview `isUmbrella` rule ignore it, while access, selection, normalization and region reduction climb it like a membership. Contract 8 removes `overviewType` and `overviewProvenance`; an overview is umbrella exactly when it has a membership child. Contract 9 adds the `expression` relation, takes the regional expression identity out of classification, keeps classification within one scope, and accepts derivation and influence in any scope.
 
 Relations and global roots carry `decisionId`, `source` and `rationale`.
 `displayParentId`, when present, designates a classification parent (or an
