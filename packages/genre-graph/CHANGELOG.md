@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.13.0...graph-v0.13.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **genre-graph:** place a merge with its placement keeper ([#410](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/410)) ([5bb7bd1](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/5bb7bd15117f402c229faf9b8efbba7e0c585f70))
+
 ## [0.13.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.12.0...graph-v0.13.0) (2026-12-18)
 
 
