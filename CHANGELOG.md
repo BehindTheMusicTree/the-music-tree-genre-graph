@@ -9,6 +9,13 @@ Entries before the release-please adoption were written manually. Changes that r
 (`hear-the-music-tree-api`, `grow-the-music-tree-api`) to update its own code are marked as breaking
 (`feat!:` / `BREAKING CHANGE:`).
 
+## [0.84.1](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/v0.84.0...v0.84.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **genre-graph:** place a merge with its placement keeper ([#410](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/410)) ([5bb7bd1](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/5bb7bd15117f402c229faf9b8efbba7e0c585f70))
+
 ## [0.84.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/v0.83.0...v0.84.0) (2026-12-18)
 
 
