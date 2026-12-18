@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.13.1...graph-v0.14.0) (2026-12-18)
+
+
+### Features
+
+* **genre-graph:** accept history, influence and regional expressions across scopes ([#413](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/issues/413)) ([75d861b](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/commit/75d861bfaa9f46daf22f5db4f875263ea12e63d8))
+
 ## [0.13.1](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/compare/graph-v0.13.0...graph-v0.13.1) (2026-12-18)
 
 
