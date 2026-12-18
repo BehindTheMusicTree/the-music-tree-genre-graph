@@ -3,18 +3,6 @@
   "bump-minor-pre-major": true,
   "separate-pull-requests": false,
   "packages": {
-    ".": {
-      "release-type": "python",
-      "include-component-in-tag": false,
-      "exclude-paths": ["packages/genre-graph"],
-      "extra-files": [
-        {
-          "type": "toml",
-          "path": "uv.lock",
-          "jsonpath": "$.package[?(@.name.value=='the-music-tree-genre-kit')].version"
-        }
-      ]
-    },
     "packages/genre-graph": {
       "release-type": "python",
       "component": "graph",
@@ -23,10 +11,6 @@
           "type": "toml",
           "path": "/uv.lock",
           "jsonpath": "$.package[?(@.name.value=='the-music-tree-genre-graph')].version"
-        },
-        {
-          "type": "generic",
-          "path": "/pyproject.toml"
         }
       ]
     }

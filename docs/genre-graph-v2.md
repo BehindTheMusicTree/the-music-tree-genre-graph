@@ -1,8 +1,10 @@
 # Semantic graph v2 contract
 
 This contract prepares the multi-parent regional plan. `GenreGraph` validates an
-in-memory snapshot; `genre_graph.storage` persists it in separate Django tables,
-with SQL selections. Endpoints, catalog migration and interfaces
+in-memory snapshot. The Django storage that persisted it (separate tables, SQL selections,
+migrations, PostgreSQL tests) moved to `grow-the-music-tree-api` with #876; this repository ships
+only the pure package. The storage, migration and PostgreSQL sections below are the historical record
+of that contract and are not shipped here. Endpoints, catalog migration and interfaces
 remain to be adapted. The historical `genre_tree` contract and personal trees
 keep using their current import. No producer may emit this new format before its
 consumers are ready.
@@ -44,7 +46,7 @@ no pair with `classification`, `derivation` or `influence`. Only a lineage edge 
 classification parent cardinality; an `expression` relation grants access to its original like a lineage edge.
 
 Use `the-music-tree-genre-graph` 0.12.0 or later with this contract. Upgrade the graph
-package explicitly if it is resolved independently of the Django kit. Regenerate
+package explicitly in every consumer that resolves it. Regenerate
 older snapshots that pair derivation with explicit influence before validating them
 with the new runtime. Replay an affected archived revision under its original
 runtime, or import a corrected snapshot as a new revision. Contract 9 also rejects a derivation
@@ -139,7 +141,7 @@ would be incorrect.
 
 ## Fixtures and validation
 
-`tests/fixtures/genre_graph/regional-v2.json` is synthetic. The musical names
+`packages/genre-graph/tests/fixtures/genre_graph/regional-v2.json` is synthetic. The musical names
 are not an approved curation. The global-root tests also cover a 1,710-node graph
 with a single listed root.
 
@@ -152,13 +154,10 @@ test inputs; they validate neither real chronology nor musical inclusion.
 This replay does not claim to cover the whole pipeline of the historical diagnostic.
 
 The C/X/M/R/E IDs in test names refer to the matrix
-[`genre-graph-fixture-matrix.md`](genre-graph-fixture-matrix.md). The kit's tests
-cover the in-memory contract, storage and its SQL selections. The PostgreSQL
-tests use a minimal application and the kit's real migrations; they check
-concurrent creations, revision conflicts and the consistency of locked reads.
-CI runs the Django suite with both psycopg3 and psycopg2. Catalog migration,
-consumer caches, geohistorical decisions and the end-to-end replay remain open
-with their owners.
+[`genre-graph-fixture-matrix.md`](genre-graph-fixture-matrix.md). The graph tests in
+`packages/genre-graph/tests` cover the in-memory contract. Storage and PostgreSQL concurrency tests
+now live with `grow-the-music-tree-api`. Catalog migration, consumer caches, geohistorical
+decisions and the end-to-end replay remain open with their owners.
 
 ## Storage, concurrency and restoration
 
@@ -246,22 +245,16 @@ migration mappings and other projections separately.
 
 ## Python compatibility and installation
 
-The Django kit requires Python 3.14 and PostgreSQL. The independent package
-`the-music-tree-genre-graph`, in `packages/genre-graph`, accepts Python 3.12 and
+The package `the-music-tree-genre-graph`, in `packages/genre-graph`, accepts Python 3.12 and
 depends only on `jsonschema`. Producers import `GenreGraph`,
 `GraphValidationError` and `load_genre_graph_schema` from
-`the_music_tree_genre_graph`; they do not copy the Django kit's classifier. The
-kit's dependency range is declared in the root `pyproject.toml`. CI builds the wheel and the
-sdist and replays the same tests outside the workspace on Python 3.12 and 3.14,
-without Django. It also installs the kit's wheel and sdist with an explicit pure
-wheel on Python 3.14 and replays the PostgreSQL storage tests. These checks validate
-the local artifacts, not their availability on a public index.
+`the_music_tree_genre_graph`. CI builds the wheel and the sdist and replays the graph tests
+outside the workspace on Python 3.12 and 3.14, without Django. These checks validate the local
+artifacts, not their availability on a public index.
 
-The workspace's uv source is not passed on to consumer projects. A Git
-installation of the kit therefore needs an explicit published source for the pure
-package; the development branch is not yet a deliverable dependency.
-Publication and pin changes require a separate release authorization. Existing
-pins remain unchanged until then.
+The workspace's uv source is not passed on to consumer projects. A Git installation therefore
+needs an explicit published source for the package. Publication and pin changes require a separate
+release authorization.
 
 Migration `0023` replaces the scopes `all`, `canonical` and `regional` with `restricted`,
 `extended` and `expressions` and drops the old access rows. It does not convert stored payloads:

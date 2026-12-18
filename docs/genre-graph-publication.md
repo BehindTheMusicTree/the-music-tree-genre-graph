@@ -1,11 +1,10 @@
 # Publishing the pure genre graph
 
-The pure package and Django kit have separate versions and release contracts, both driven by
-release-please from `main` (`release-please-config.json`, `.release-please-manifest.json`).
-The pure package uses `.github/genre-graph-release-policy.json`, its own changelog
-(`packages/genre-graph/CHANGELOG.md`) and `graph-vX.Y.Z` tags. The kit uses
-`.github/release-policy.json`, `CHANGELOG.md` and `vX.Y.Z` tags with a GitHub Release.
-Every job of `.github/workflows/release.yml` pins the same github-workflows commit.
+This repository publishes one package: `the-music-tree-genre-graph` (`packages/genre-graph`). It is
+released by release-please from `main` (`release-please-config.json`, `.release-please-manifest.json`) with
+`.github/genre-graph-release-policy.json`, its own changelog (`packages/genre-graph/CHANGELOG.md`) and
+`graph-vX.Y.Z` tags. Every job of `.github/workflows/release.yml` pins the same github-workflows commit.
+The former Django kit is no longer released from here (it was absorbed by `grow-the-music-tree-api`).
 
 ## Setup
 
@@ -17,18 +16,12 @@ checks. No API token is used. Changes to repository environment settings go thro
 
 ## Release sequence
 
-1. Merge Conventional-Commit PRs into `main`; release-please keeps one release PR up to date
-   with both packages' versions, `uv.lock` and changelogs. Only changes under
-   `packages/genre-graph` bump the graph; the kit's range on it must contain its version
-   (checked by the `Lint` job).
+1. Merge Conventional-Commit PRs into `main`; release-please keeps one release PR up to date with
+   the package version, `uv.lock` and its changelog. Only changes under `packages/genre-graph` bump the graph.
 2. CI arms auto-merge on the release PR; merging it (once the required checks pass) triggers `release.yml`, which runs in order:
    `tag-graph` (tags `graph-vX.Y.Z` when the graph version is not tagged yet), `build-graph`,
-   `publish-graph` (Trusted Publishing, then PyPI filename/hash verification),
-   `verify-public-dependency` (installs the kit from public PyPI with the exact graph version
-   declared in `packages/genre-graph/pyproject.toml`, retrying up to 660 s for the index cache),
-   `tag-root` (tags `vX.Y.Z` and publishes the GitHub Release) and `release-please`.
-3. A root-only release skips the graph jobs; the dependency gate still checks the declared
-   graph version is installable.
+   `publish-graph` (Trusted Publishing, then PyPI filename/hash verification) and `release-please`.
+3. A push without a graph release skips the graph jobs; `release-please` still runs to keep the release PR current.
 
 The release PR is auto-merged by CI (`auto-merge: true` on the `release-please` job), so merging it is
 the publication step and there is no human approval beyond the required checks. To hold a release,

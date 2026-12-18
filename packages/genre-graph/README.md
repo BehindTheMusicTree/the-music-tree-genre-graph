@@ -18,7 +18,7 @@ Global roots, regions and display parents remain distinct.
 Structural examples do not approve editorial roots or memberships.
 
 See the [contract and usage documentation](https://github.com/BehindTheMusicTree/the-music-tree-genre-kit/blob/main/docs/genre-graph-v2.md).
-Django persistence and transactions belong to `the-music-tree-genre-kit`.
+Django persistence and transactions belong to the consuming services (`grow-the-music-tree-api`).
 
 This package is developed in that repository's uv workspace. A workspace source
 does not propagate to Git consumers. Until the first separately authorized

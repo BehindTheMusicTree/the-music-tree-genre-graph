@@ -81,77 +81,17 @@ jobs:
           VERSION: ${{ needs.build-graph.outputs.version }}
           REGISTRY: ${{ needs.build-graph.outputs.registry }}
         run: python3 foundation/release/python-artifact.py verify the-music-tree-genre-graph "$VERSION" dist --registry "$REGISTRY"
-  verify-public-dependency:
-    timeout-minutes: 10
-    needs: [tag-graph, publish-graph]
-    # Without a graph tag (root-only release) publish-graph is skipped by design. With one, it must have succeeded:
-    # a failed build-graph also leaves publish-graph "skipped", so its result alone cannot tell the cases apart.
-    if: ${{ !cancelled() && needs.tag-graph.result == 'success' && (needs.tag-graph.outputs.tag == '' || needs.publish-graph.result == 'success') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          # A recovery dispatch runs on the head of main, not on the released commit.
-          ref: ${{ github.event.inputs.release-commit || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-      - name: Install the kit from public PyPI
-        run: |
-          # The Simple index page is cached for up to 600 s after an upload, and pip happily installs an
-          # older graph that the kit's range still allows. Pin the exact version declared in the repository
-          # (same source as the check below) so a stale page fails, then retry up to 660 s.
-          GRAPH_VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('packages/genre-graph/pyproject.toml', 'rb'))['project']['version'])")
-          deadline=$((SECONDS + 660))
-          attempt=1
-          while true; do
-            python3 -m pip install --no-cache-dir . "the-music-tree-genre-graph==$GRAPH_VERSION" && exit 0
-            if [ "$SECONDS" -ge "$deadline" ]; then
-              echo "the-music-tree-genre-graph $GRAPH_VERSION is still not installable after 660 s" >&2
-              exit 1
-            fi
-            echo "the-music-tree-genre-graph $GRAPH_VERSION not yet installable (attempt $attempt, ${SECONDS}s elapsed)" >&2
-            attempt=$((attempt + 1))
-            sleep 30
-          done
-      - name: Require the intended graph package version
-        # Explicit invariant: fails with a clear message if the exact pin above is ever removed.
-        run: |
-          python3 - <<'PY'
-          from importlib.metadata import version
-          from pathlib import Path
-          import tomllib
-
-          expected = tomllib.loads(Path('packages/genre-graph/pyproject.toml').read_text())['project']['version']
-          if version('the-music-tree-genre-graph') != expected:
-              raise SystemExit('Publish the intended graph package version before releasing the kit')
-          PY
-  tag-root:
-    needs: verify-public-dependency
-    if: ${{ !cancelled() && needs.verify-public-dependency.result == 'success' }}
-    # contents: write lets release-tag.yml publish the GitHub Release once the dependency is verified.
-    permissions:
-      contents: write
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/release-tag.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
-    with:
-      app-id: ${{ vars.RELEASE_APP_ID }}
-      release-policy-path: .github/release-policy.json
-    secrets:
-      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
   release-please:
-    # Explicit condition: the default success() also looks at transitive ancestors, so a skipped publish-graph
-    # (no graph release in this push) would skip this job. tag-root success implies verify-public-dependency
-    # success, so a real upstream failure still blocks the release PR reconciliation until rerun.
-    needs: [tag-graph, tag-root]
-    if: ${{ !cancelled() && needs.tag-graph.result == 'success' && needs.tag-root.result == 'success' }}
+    # Explicit condition: the default success() also looks at transitive ancestors. Pushes without a graph tag
+    # skip publish-graph by design and must still reconcile the release PR; with a tag, publish must have succeeded.
+    needs: [tag-graph, publish-graph]
+    if: ${{ !cancelled() && needs.tag-graph.result == 'success' && (needs.tag-graph.outputs.tag == '' || needs.publish-graph.result == 'success') }}
     uses: BehindTheMusicTree/github-workflows/.github/workflows/release-please.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
     with:
       app-id: ${{ vars.RELEASE_PR_APP_ID }}
       # Publishes with no human review: the release PR merges once the required checks pass.
       auto-merge: true
       release-policies: |
-        .github/release-policy.json
         .github/genre-graph-release-policy.json
     secrets:
       release-pr-app-private-key: ${{ secrets.RELEASE_PR_APP_PRIVATE_KEY }}
