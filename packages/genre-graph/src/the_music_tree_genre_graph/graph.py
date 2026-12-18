@@ -565,7 +565,7 @@ class GenreGraph:
             for root in payload["globalRoots"]
             if root["nodeId"] != source and not (replace and root["nodeId"] == target)
         ]
-        if source in self._roots:
+        if replace and source in self._roots:
             if all(root["nodeId"] != target for root in roots):
                 roots.append({"nodeId": target, "provenance": dict(provenance)})
         merged = GenreGraph(

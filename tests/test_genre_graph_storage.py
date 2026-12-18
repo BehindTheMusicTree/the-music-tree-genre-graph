@@ -1340,7 +1340,10 @@ def test_merge_graph_nodes_replace_hands_the_source_placement_to_the_target(data
         operation="replace",
     )
     assert merged.revision != dataset.revision
-    assert ref("roots") not in GenreGraph(current_payload(merged)).node_ids
+    stored = GenreGraph(current_payload(merged))
+    assert ref("roots") not in stored.node_ids
+    original = GenreGraph(current_payload(dataset))
+    assert stored.parents(ref("dub"), "classification") == original.parents(ref("roots"), "classification")
 
 
 def test_merge_graph_nodes_is_idempotent_and_checks_the_revision(dataset):

@@ -750,7 +750,7 @@ def test_merged_is_idempotent_and_ignores_a_missing_source(payload):
 
 
 def test_merged_root_into_its_global_descendant_passes_rootship_on(payload):
-    merged = GenreGraph(payload).merged(ref("reggae"), ref("dub"), merge_provenance())
+    merged = GenreGraph(payload).merged(ref("reggae"), ref("dub"), merge_provenance(), operation="replace")
     assert {root["nodeId"] for root in merged.to_payload()["globalRoots"]} == {ref("dub"), ref("country")}
     assert merged.parents(ref("roots"), "classification") == {ref("dub")}
     assert merged.parents(ref("dub"), "classification") == frozenset()
@@ -758,8 +758,8 @@ def test_merged_root_into_its_global_descendant_passes_rootship_on(payload):
 
 
 def test_merged_rejects_a_root_that_would_become_a_regional_member(payload):
-    with pytest.raises(GraphValidationError, match="Global root cannot be a regional member"):
-        GenreGraph(payload).merged(ref("reggae"), ref("french-reggae"), merge_provenance())
+    with pytest.raises(GraphValidationError, match="changes the state of"):
+        GenreGraph(payload).merged(ref("reggae"), ref("french-reggae"), merge_provenance(), operation="replace")
 
 
 def test_merge_into_a_regional_target_moves_expressions_to_a_regional_original_and_is_refused(payload):

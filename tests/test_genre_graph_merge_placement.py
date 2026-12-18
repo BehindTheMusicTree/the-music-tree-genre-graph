@@ -120,3 +120,10 @@ def test_merge_does_not_mutate_the_input_graph(two_parents):
     before = graph.to_payload()
     graph.merged(ref("S"), ref("T"), provenance("m"), operation="replace")
     assert graph.to_payload() == before
+
+
+def test_merge_of_a_root_source_keeps_the_non_root_target_under_its_parent():
+    payload = build(["P", "A", "S", "T"], [classification("A", "P"), classification("T", "A")], roots=("P", "S"))
+    merged = GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"), operation="merge")
+    assert parents(merged, "T") == {ref("A")}
+    assert {root["nodeId"] for root in merged.to_payload()["globalRoots"]} == {ref("P")}
