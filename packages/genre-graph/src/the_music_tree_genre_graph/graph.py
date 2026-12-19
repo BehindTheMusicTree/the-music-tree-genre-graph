@@ -309,19 +309,14 @@ class GenreGraph:
         return "expression"
 
     def _validate_relation_scopes(self) -> None:
-        """Derivation and expression against the resolved scopes; classification is checked while states are indexed.
+        """Expression against the resolved scopes; classification is checked while states are indexed.
 
         An expression leaves its parent's region: its child is regional, its original global or regional.
+        Derivation is historical and may share a directed pair with a classification or an expression.
         """
-        lineage = self._relations["lineage"]
         for child in sorted(self._nodes):
             if self._is_overview(child):
                 continue
-            for parent in sorted(self._relations["derivation"][child]):
-                if parent in lineage[child]:
-                    raise GraphValidationError(
-                        f"Derivation duplicates classification: {child} -> {parent}", paths=[(child, parent)]
-                    )
             origins = sorted(self._relations["expression"][child])
             if len(origins) > 1:
                 raise GraphValidationError(f"Expression has several originals: {child}", paths=[(child,)])
@@ -330,11 +325,7 @@ class GenreGraph:
                     raise GraphValidationError(
                         f"Invalid expression scope: {child} -> {parent}", paths=[(child, parent)]
                     )
-                clashes = [
-                    kind
-                    for kind in ("classification", "derivation", "influence")
-                    if parent in self._relations[kind][child]
-                ]
+                clashes = [kind for kind in ("classification", "influence") if parent in self._relations[kind][child]]
                 if clashes:
                     raise GraphValidationError(
                         f"Expression duplicates {clashes[0]}: {child} -> {parent}", paths=[(child, parent)]
