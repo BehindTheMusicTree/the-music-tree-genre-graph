@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.14.1...graph-v0.15.0) (2026-12-19)
+
+
+### Features
+
+* **genre-graph:** let historical derivation share a pair with style ([#421](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/issues/421)) ([6db58b9](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/commit/6db58b930bf0bcecf684790d435cf5fe9a495e52))
+
 ## [0.14.1](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.14.0...graph-v0.14.1) (2026-12-18)
 
 
