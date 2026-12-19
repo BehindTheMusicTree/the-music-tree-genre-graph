@@ -21,9 +21,9 @@ An overview may carry an optional `place` anchor: the Wikidata place it is about
 | Child → parent relation | Scope | Role |
 | --- | --- | --- |
 | `classification` | Non-overview → non-overview of the same scope (global to global, regional to regional), non-overview → overview, overview → overview | A genre target is the lineage; an overview target is geography |
-| `derivation` | Non-overview → non-overview of any scope (global or regional on either side), acyclic, never also a `classification` parent | Historical filiation; descriptive, no access, no song precedence |
+| `derivation` | Non-overview → non-overview of any scope (global or regional on either side), acyclic per relation; may share a directed pair with a `classification` or `expression` | Historical filiation; descriptive, no access, no song precedence |
 | `influence` | Non-overview → non-overview, any pair, acyclic | Influence; descriptive, no access |
-| `expression` | Regional non-overview → non-overview of any scope (global or regional original), one original per child, never also a `classification`, `derivation` or `influence` parent | Regional expression of a style: the original's lineage and song precedence, never its regions |
+| `expression` | Regional non-overview → non-overview of any scope (global or regional original), one original per child, never also a `classification` or `influence` parent on the same pair; a `derivation` on it is independent | Regional expression of a style: the original's lineage and song precedence, never its regions |
 | `succession` | Overview → overview, distinct, never also a `classification`; acyclic with `membership` | Predecessor overview → successor overview; not containment |
 
 An overview cannot be classified under a non-overview genre, and no classification crosses scopes (regional copies included). `parents`, `children`, `ancestors`
@@ -41,16 +41,16 @@ and `descendants` take a view name:
 `derivation` implies influence, so the validator rejects an explicit `influence`
 that doubles a `derivation` on the same directed pair. `classification` does not
 imply influence: an explicit `influence` may coexist with it, and a
-classification alone yields no influence. `classification` and `derivation` never share a directed pair, and `expression` shares
-no pair with `classification`, `derivation` or `influence`. Only a lineage edge counts toward
+classification alone yields no influence. `derivation` may share a directed pair with `classification` or `expression`; the two records keep their own provenance and never grant each other's access. `expression` shares
+no pair with `classification` or `influence`. Only a lineage edge counts toward
 classification parent cardinality; an `expression` relation grants access to its original like a lineage edge.
 
-Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0). Upgrade the graph
+Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420). Upgrade the graph
 package explicitly in every consumer that resolves it. Regenerate
 older snapshots that pair derivation with explicit influence before validating them
 with the new runtime. Replay an affected archived revision under its original
 runtime, or import a corrected snapshot as a new revision. Contract 9 accepts a derivation or influence in any scope and an expression of a regional original;
-it still rejects a derivation that shares a pair with a classification. Contract 9 payloads with these rules need
+a derivation may share a pair with a classification or an expression; it stays historical, with no access. Contract 9 payloads with these rules need
 the graph release that ships them (0.14.0 expected); an older validator rejects them, so the contract
 version does not tell the two apart.
 
