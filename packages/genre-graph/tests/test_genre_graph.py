@@ -944,6 +944,9 @@ def test_d03_historical_derivation_coexists_with_style_on_the_same_pair(payload,
     graph = GenreGraph(payload)
 
     assert graph.parents(ref(origin), "derivation") == {ref(developed)}
+    assert graph.children(ref(developed), "derivation") == {ref(origin)}
+    assert graph.ancestors(ref(origin), "derivation") == {ref(developed)}
+    assert graph.descendants(ref(developed), "derivation") == {ref(origin)}
     assert graph.parents(ref(child), style) == before.parents(ref(child), style) == {ref(parent)}
     assert graph.parents(ref(child), "influence") == before.parents(ref(child), "influence")
     for node in (ref(child), ref(parent)):
