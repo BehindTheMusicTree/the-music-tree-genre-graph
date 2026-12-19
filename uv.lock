@@ -563,7 +563,7 @@ wheels = [
 
 [[package]]
 name = "the-music-tree-genre-graph"
-version = "0.14.1"
+version = "0.15.0"
 source = { editable = "packages/genre-graph" }
 dependencies = [
     { name = "jsonschema" },
