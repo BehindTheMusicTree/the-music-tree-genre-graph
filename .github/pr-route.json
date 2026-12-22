@@ -7,14 +7,12 @@
     ".release-please-manifest.json",
     "release-please-config.json",
     ".github/genre-graph-release-policy.json",
-    ".github/workflows/agent-drift.yml",
     ".github/workflows/org-conformance.yml",
     ".github/workflows/pr-title.yml",
     ".github/workflows/release.yml"
   ],
   "skip_prefixes": [
     ".agents/",
-    ".claude/",
     ".github/skills/"
   ],
   "skip_suffixes": [
