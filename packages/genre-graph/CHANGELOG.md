@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.16.0...graph-v0.17.0) (2026-12-24)
+
+
+### Features
+
+* **genre-graph:** accept the locations of a genre ([#429](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/issues/429)) ([da86b2e](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/commit/da86b2e098d9d7f251b7bdf10eec2cb5e9c836ee))
+
 ## [0.16.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.15.0...graph-v0.16.0) (2026-12-24)
 
 
