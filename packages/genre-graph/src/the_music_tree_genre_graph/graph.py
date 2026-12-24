@@ -86,6 +86,7 @@ class GenreGraph:
             if node["id"] in self._nodes:
                 raise GraphValidationError(f"Duplicate node identity: {node['id']}")
             self._nodes[node["id"]] = node
+        self._validate_place_countries()
         self._relations: dict[str, dict[str, set[str]]] = {
             view: {node: set() for node in self._nodes} for view in QUERY_RELATIONS if view != "restricted"
         }
@@ -330,6 +331,13 @@ class GenreGraph:
                     raise GraphValidationError(
                         f"Expression duplicates {clashes[0]}: {child} -> {parent}", paths=[(child, parent)]
                     )
+
+    def _validate_place_countries(self) -> None:
+        """One entry per country: the schema can only refuse identical entries, not two names for one id."""
+        for node, data in self._nodes.items():
+            ids = [country["id"] for country in data.get("place", {}).get("countries", ())]
+            if len(ids) != len(set(ids)):
+                raise GraphValidationError(f"Duplicate country in the place of {node}", paths=[(node,)])
 
     def _validate_display_parents(self) -> None:
         for node, data in self._nodes.items():

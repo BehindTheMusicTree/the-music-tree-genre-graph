@@ -77,6 +77,7 @@ def test_place_on_non_overview_is_rejected(payload):
         {"countries": [{"id": "LOCAL:france", "name": "France"}]},
         {"countries": [{"id": "Q142", "name": "France", "isoCode": "FR"}]},
         {"countries": [{"id": "Q142", "name": "France"}, {"id": "Q142", "name": "France"}]},
+        {"countries": [{"id": "Q142", "name": "France"}, {"id": "Q142", "name": "French Republic"}]},
     ],
 )
 def test_invalid_place_is_rejected(payload, overrides):
