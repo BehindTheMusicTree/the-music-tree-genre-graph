@@ -16,7 +16,7 @@ are required. An explicitly empty root list is valid; a missing
 configuration fails. Identities are QIDs or persistent `LOCAL:` identities,
 independent of the label and of the display parent. Every node carries a required boolean `isOverview`; a node with `isOverview: false` is a genre. An overview has no type or provenance field (contract 8 removes `overviewType` and `overviewProvenance`); `isUmbrella` is required on an overview and must match its membership children, and is optional on a genre (absent means `false`).
 
-An overview may carry an optional `place` anchor: the Wikidata place it is about (`id`, `name`, `isOngoing`, and optionally `kind`, `startYear`, `endYear` (never `0`, BCE years are negative), `enclosing` with its `id` and `name`). `endYear` is forbidden while `isOngoing` is true. `place` is never allowed on a genre. It is evidence only: it adds no access and no relation, and the contract version stays 9. The display name of an overview is computed by Grow from the raw names and these anchors, not by the graph.
+An overview may carry an optional `place` anchor: the Wikidata place it is about (`id`, `name`, `isOngoing`, and optionally `kind`, `startYear`, `endYear` (never `0`, BCE years are negative), `enclosing` with its `id` and `name`, and `countries`, a non-empty list of `id` and `name` pairs with one entry per country `id`). `countries` holds every present-day country in which part of the place lies: it is complete or absent, never partial. `endYear` is forbidden while `isOngoing` is true. `place` is never allowed on a genre. It is evidence only: it adds no access and no relation, and the contract version stays 9. The display name of an overview is computed by Grow from the raw names and these anchors, not by the graph.
 
 | Child → parent relation | Scope | Role |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ classification alone yields no influence. `derivation` may share a directed pair
 no pair with `classification` or `influence`. Only a lineage edge counts toward
 classification parent cardinality; an `expression` relation grants access to its original like a lineage edge.
 
-Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420). Upgrade the graph
+Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420; `place.countries` needs the release that adds it, earlier ones refuse the payload). Upgrade the graph
 package explicitly in every consumer that resolves it. Regenerate
 older snapshots that pair derivation with explicit influence before validating them
 with the new runtime. Replay an affected archived revision under its original
