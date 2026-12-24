@@ -18,6 +18,26 @@ independent of the label and of the display parent. Every node carries a require
 
 An overview may carry an optional `place` anchor: the Wikidata place it is about (`id`, `name`, `isOngoing`, and optionally `kind`, `startYear`, `endYear` (never `0`, BCE years are negative), `enclosing` with its `id` and `name`, and `countries`, a non-empty list of `id` and `name` pairs with one entry per country `id`). `countries` holds every present-day country in which part of the place lies: it is complete or absent, never partial. `endYear` is forbidden while `isOngoing` is true. `place` is never allowed on a genre. It is evidence only: it adds no access and no relation, and the contract version stays 9. The display name of an overview is computed by Grow from the raw names and these anchors, not by the graph.
 
+A genre (`isOverview: false`) may carry `locations`, the places it is linked to; an overview may not. The field is absent when there is none, and never empty.
+
+```json
+{
+  "id": "LOCAL:rai", "name": "Raï", "isOverview": false,
+  "locations": [
+    {"kind": "anchor", "placeId": "Q28227", "sources": ["place_anchorings"]},
+    {"kind": "origin", "placeId": "Q262", "sources": ["P495"]}
+  ]
+}
+```
+
+| Key | Rule |
+| --- | --- |
+| `kind` | `origin` (where the genre was born) or `anchor` (where it is rooted), required, independent of the genre's scope |
+| `placeId` | Geohistory entity ID, required: a QID, a period of a split entity (`Q33946@1918`) or a Glottocode; `ne:` IDs are refused |
+| `sources` | Required, non-empty list of unique non-empty strings |
+
+`locations` holds only direct facts, what a claim or a curator says about this genre. Regional membership inherited from a parent stays readable through `regions()` and the `membership` view; a producer must not copy it here. Locations have no effect on scope, classification, ancestry, selection or umbrella flags. There is one entry per (`kind`, `placeId`): several sources of the same fact go in its `sources`. The same place may be both an origin and an anchor. Order has no meaning. `locations` differs from `place`, which names the place an overview is about; an origin keeps the period of a split entity, which `place` does not. The contract version stays 9.
+
 | Child → parent relation | Scope | Role |
 | --- | --- | --- |
 | `classification` | Non-overview → non-overview of the same scope (global to global, regional to regional), non-overview → overview, overview → overview | A genre target is the lineage; an overview target is geography |
@@ -45,11 +65,11 @@ classification alone yields no influence. `derivation` may share a directed pair
 no pair with `classification` or `influence`. Only a lineage edge counts toward
 classification parent cardinality; an `expression` relation grants access to its original like a lineage edge.
 
-Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420; `place.countries` needs the release that adds it, earlier ones refuse the payload). Upgrade the graph
+Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420; `place.countries` and `locations` need the releases that add them, earlier ones refuse the payload). Upgrade the graph
 package explicitly in every consumer that resolves it. Regenerate
 older snapshots that pair derivation with explicit influence before validating them
 with the new runtime. Replay an affected archived revision under its original
-runtime, or import a corrected snapshot as a new revision. Contract 9 accepts a derivation or influence in any scope and an expression of a regional original;
+runtime, or import a corrected snapshot as a new revision. For `locations`, every consumer that reads a payload upgrades before a producer emits the field (Grow before Gold); to roll back, stop emitting it first. The contract version stays 9, so it does not tell the two apart. Contract 9 accepts a derivation or influence in any scope and an expression of a regional original;
 a derivation may share a pair with a classification or an expression; it stays historical, with no access. Contract 9 payloads with these rules need
 the graph release that ships them (0.14.0 expected); an older validator rejects them, so the contract
 version does not tell the two apart.
@@ -131,7 +151,7 @@ but an umbrella genre must have at least one `classification` child: an umbrella
 genre without one is rejected, so the curated flag must be removed or a child
 restored. `GenreGraph.merged` keeps the target genre's own flag. Its `operation` decides whose placement survives:
 `merge` (default) keeps the target's classification parents, display anchor, scene and root status; `replace` hands
-the source's to the target. The other identity's classification parents are dropped, and children and other relations move to the target.
+the source's to the target. The other identity's classification parents are dropped, and children and other relations move to the target. `locations` are united under both operations: one entry per (`kind`, `placeId`), with sources united.
 
 Reduction applies only to the `membership` view, never to the lineage.
 `ancestry_subgraph` returns the shared ancestor nodes and the `classification`

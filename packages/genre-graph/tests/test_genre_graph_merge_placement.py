@@ -127,3 +127,31 @@ def test_merge_of_a_root_source_keeps_the_non_root_target_under_its_parent():
     merged = GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"), operation="merge")
     assert parents(merged, "T") == {ref("A")}
     assert {root["nodeId"] for root in merged.to_payload()["globalRoots"]} == {ref("P")}
+
+
+def located(key, *entries):
+    return {**genre(key), "locations": [{"kind": k, "placeId": p, "sources": s} for k, p, s in entries]}
+
+
+@pytest.mark.parametrize("operation", ["merge", "replace"])
+def test_merge_unites_the_locations_of_both_genres(two_parents, operation):
+    two_parents["nodes"][3] = located("S", ("origin", "Q262", ["P495"]), ("anchor", "Q262", ["P276"]))
+    two_parents["nodes"][4] = located("T", ("origin", "Q262", ["curation"]), ("anchor", "Q28227", ["place_anchorings"]))
+    merged = GenreGraph(two_parents).merged(ref("S"), ref("T"), provenance("m"), operation=operation)
+    assert merged.node(ref("T"))["locations"] == [
+        {"kind": "anchor", "placeId": "Q262", "sources": ["P276"]},
+        {"kind": "anchor", "placeId": "Q28227", "sources": ["place_anchorings"]},
+        {"kind": "origin", "placeId": "Q262", "sources": ["P495", "curation"]},
+    ]
+
+
+@pytest.mark.parametrize("operation", ["merge", "replace"])
+def test_merge_hands_the_source_locations_to_the_target(two_parents, operation):
+    two_parents["nodes"][3] = located("S", ("origin", "Q262", ["P495"]))
+    merged = GenreGraph(two_parents).merged(ref("S"), ref("T"), provenance("m"), operation=operation)
+    assert merged.node(ref("T"))["locations"] == [{"kind": "origin", "placeId": "Q262", "sources": ["P495"]}]
+
+
+def test_merge_without_locations_adds_no_key(two_parents):
+    merged = GenreGraph(two_parents).merged(ref("S"), ref("T"), provenance("m"))
+    assert "locations" not in merged.node(ref("T"))
