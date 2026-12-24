@@ -97,6 +97,8 @@ def test_accepted_place_ids(payload, place_id):
         [{**location(), "name": "Algeria"}],
         [location(place_id="ne:x")],
         [location(place_id="Q33946@0")],
+        [location(place_id="Q262\n")],
+        [location(place_id="Q33946@1918\n")],
         [location(sources=[])],
         [location(sources=["P495", "P495"])],
         [location(sources=[""])],
