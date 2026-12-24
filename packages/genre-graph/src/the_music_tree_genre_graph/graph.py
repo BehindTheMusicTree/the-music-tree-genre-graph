@@ -60,6 +60,17 @@ QUERY_RELATIONS = (
 SELECTION_SCOPES = ("restricted", "extended", "expressions")
 
 
+def _united_locations(*nodes: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """One entry per (kind, place) over the nodes' locations, with their sources united; sorted."""
+    sources: dict[tuple[str, str], set[str]] = {}
+    for node in nodes:
+        for location in node.get("locations", ()):
+            sources.setdefault((location["kind"], location["placeId"]), set()).update(location["sources"])
+    return [
+        {"kind": kind, "placeId": place, "sources": sorted(found)} for (kind, place), found in sorted(sources.items())
+    ]
+
+
 class GenreGraph:
     """An immutable validated snapshot. All edges point from child to parent.
 
@@ -87,6 +98,7 @@ class GenreGraph:
                 raise GraphValidationError(f"Duplicate node identity: {node['id']}")
             self._nodes[node["id"]] = node
         self._validate_place_countries()
+        self._validate_locations()
         self._relations: dict[str, dict[str, set[str]]] = {
             view: {node: set() for node in self._nodes} for view in QUERY_RELATIONS if view != "restricted"
         }
@@ -339,6 +351,13 @@ class GenreGraph:
             if len(ids) != len(set(ids)):
                 raise GraphValidationError(f"Duplicate country in the place of {node}", paths=[(node,)])
 
+    def _validate_locations(self) -> None:
+        """One entry per (kind, place): the schema can only refuse identical entries, not two source lists."""
+        for node, data in self._nodes.items():
+            keys = [(location["kind"], location["placeId"]) for location in data.get("locations", ())]
+            if len(keys) != len(set(keys)):
+                raise GraphValidationError(f"Duplicate location in {node}", paths=[(node,)])
+
     def _validate_display_parents(self) -> None:
         for node, data in self._nodes.items():
             if parent := data.get("displayParentId"):
@@ -498,7 +517,8 @@ class GenreGraph:
         Idempotent: once ``source`` is gone the graph is returned unchanged. The placement keeper keeps its
         classification parents, display anchor, scene and global root status: ``merge`` keeps the target's, ``replace``
         hands the source's to the target. The other identity's classification parents are dropped. Children and other
-        relations of ``source`` move to ``target``. A merge may not change the global state of any other node.
+        relations of ``source`` move to ``target``. Locations are facts about the genre, not its placement: the target
+        receives those of both under either operation. A merge may not change the global state of any other node.
         """
         if operation not in ("merge", "replace"):
             raise GraphValidationError(f"Unknown merge operation: {operation}")
@@ -555,6 +575,8 @@ class GenreGraph:
                     node["displayParentId"] = keeper_display
                 if scenes:
                     node["scene"] = next(iter(scenes))
+                if locations := _united_locations(source_node, target_node):
+                    node["locations"] = locations
             elif node.get("displayParentId") == source:
                 node["displayParentId"] = target
             nodes.append(node)

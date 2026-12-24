@@ -109,6 +109,16 @@
         }
       }
     },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "placeId", "sources"],
+      "properties": {
+        "kind": {"enum": ["origin", "anchor"]},
+        "placeId": {"type": "string", "pattern": "^(Q[1-9][0-9]*(@-?[1-9][0-9]*)?|[a-z0-9]{4}[0-9]{4})$"},
+        "sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
     "node": {
       "type": "object",
       "required": [
@@ -137,6 +147,7 @@
         "place": {
           "$ref": "#/$defs/place"
         },
+        "locations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/location"}},
         "side": {
           "type": "string",
           "enum": [
@@ -217,7 +228,12 @@
           "then": {
             "required": [
               "isUmbrella"
-            ]
+            ],
+            "not": {
+              "required": [
+                "locations"
+              ]
+            }
           }
         },
         {
