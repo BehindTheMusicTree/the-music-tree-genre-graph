@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.15.0...graph-v0.16.0) (2026-12-24)
+
+
+### Features
+
+* **genre-graph:** accept the countries of an overview place ([#425](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/issues/425)) ([28f6ac5](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/commit/28f6ac5d074bdba10049e2378b5618cbce65bab4))
+
 ## [0.15.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.14.1...graph-v0.15.0) (2026-12-19)
 
 
