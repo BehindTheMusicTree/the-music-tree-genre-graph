@@ -46,6 +46,28 @@ def with_derived_umbrellas(payload: Mapping[str, Any]) -> dict[str, Any]:
     return derived
 
 
+def scene_split_error(parent: str, scenes: Mapping[str, str | None], *, complete: bool) -> str | None:
+    """Why the children of `parent` break its scene split, if they do. `scenes` maps every child to its scene or None.
+
+    A genre with a scene child is split: its children are exactly one commercial and one underground genre.
+    `complete=False` accepts a scene that is still missing, for curated rows that do not hold the whole graph."""
+    if not any(scenes.values()):
+        return None
+    if stray := sorted(child for child, scene in scenes.items() if not scene):
+        return (
+            f"{parent} is split into a commercial and an underground scene, so {stray[0]} can't be its direct child; "
+            "place it under one of the two scenes"
+        )
+    counts = Counter(scenes.values())
+    for scene in ("commercial", "underground"):
+        if counts[scene] > 1:
+            return f"{parent} already has a {scene} scene child; a split has exactly one of each"
+    for scene in ("commercial", "underground"):
+        if complete and not counts[scene]:
+            return f"{parent} has no {scene} scene child; a split has exactly one commercial and one underground child"
+    return None
+
+
 RELATION_TYPES = ("classification", "derivation", "expression", "influence", "succession")
 QUERY_RELATIONS = (
     "classification",
@@ -129,6 +151,7 @@ class GenreGraph:
                     children[parent].add(child)
             self._children[kind] = {node: frozenset(values) for node, values in children.items()}
         self._validate_umbrellas()
+        self._validate_scene_splits()
         self._index_restricted()
         self._index_access()
 
@@ -379,6 +402,13 @@ class GenreGraph:
                     "remove it from the umbrella list or give it a child",
                     paths=[(node,)],
                 )
+
+    def _validate_scene_splits(self) -> None:
+        for parent in sorted(self._nodes):
+            children = sorted(self.children(parent, "lineage"))
+            scenes = {child: self._nodes[child].get("scene") for child in children}
+            if message := scene_split_error(parent, scenes, complete=True):
+                raise GraphValidationError(message, paths=[(child, parent) for child in children])
 
     def ancestors(self, node_id: str, relation: str) -> frozenset[str]:
         found: set[str] = set()

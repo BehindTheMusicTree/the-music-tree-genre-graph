@@ -97,12 +97,13 @@ def test_merge_of_a_root_donor_into_its_child_is_refused_when_the_target_has_no_
         GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"), operation="merge")
 
 
-def test_scene_of_the_source_is_taken_when_the_target_has_none():
+def test_replace_hands_the_scene_of_the_source_to_the_target():
     payload = build(
-        [genre("P"), genre("S", scene="underground"), genre("T")],
-        [classification("S", "P"), classification("T", "P")],
+        [genre("P"), genre("S", scene="underground"), genre("C", scene="commercial"), genre("Q"), genre("T")],
+        [classification("S", "P"), classification("C", "P"), classification("T", "Q")],
+        roots=("P", "Q"),
     )
-    merged = GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"), operation="merge")
+    merged = GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"), operation="replace")
     assert merged.node(ref("T")).get("scene") == "underground"
 
 
