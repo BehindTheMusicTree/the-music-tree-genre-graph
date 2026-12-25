@@ -548,7 +548,8 @@ class GenreGraph:
         classification parents, display anchor, scene and global root status: ``merge`` keeps the target's, ``replace``
         hands the source's to the target. The other identity's classification parents are dropped. Children and other
         relations of ``source`` move to ``target``. Locations are facts about the genre, not its placement: the target
-        receives those of both under either operation. A merge may not change the global state of any other node.
+        receives those of both under either operation. A merge may not change the global state of any other node,
+        and either operation is refused when its result breaks a scene split.
         """
         if operation not in ("merge", "replace"):
             raise GraphValidationError(f"Unknown merge operation: {operation}")

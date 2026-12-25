@@ -150,8 +150,8 @@ An overview is umbrella exactly when it has an accepted `membership` child (a ge
 A genre with a scene child is split: its lineage children are exactly one `commercial` and one `underground` genre,
 whatever their `displayParentId`. Regional expressions and overview memberships are not lineage children. A broken split
 is rejected. `scene_split_error(parent, scenes, complete=...)` gives the same rule to a consumer that holds only part of
-the graph: `complete=False` accepts a scene that is still missing. `GenreGraph.merged` therefore refuses a `merge` that
-takes a child out of a split, such as merging a scene genre into a genre without a scene.
+the graph: `complete=False` accepts a scene that is still missing. `GenreGraph.merged` therefore refuses either operation
+whose result breaks a split, such as one that takes a child out of a split or adds a child to one.
 
 A genre may also be umbrella. Its flag is curated, never derived from its children,
 but an umbrella genre must have at least one `classification` child: an umbrella
