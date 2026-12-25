@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.17.0...graph-v0.18.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **genre-graph:** reject a broken scene split ([#436](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/issues/436))
+
+### Features
+
+* **genre-graph:** reject a broken scene split ([#436](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/issues/436)) ([ec36078](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/commit/ec36078777677a5e3ef4a07a227b2d6891ac92ba))
+
 ## [0.17.0](https://github.com/BehindTheMusicTree/the-music-tree-genre-graph/compare/graph-v0.16.0...graph-v0.17.0) (2026-12-24)
 
 
