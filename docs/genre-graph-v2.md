@@ -157,8 +157,8 @@ A genre may also be umbrella. Its flag is curated, never derived from its childr
 but an umbrella genre must have at least one `classification` child: an umbrella
 genre without one is rejected, so the curated flag must be removed or a child
 restored. `GenreGraph.merged` keeps the target genre's own flag. Its `operation` decides whose placement survives:
-`merge` (default) keeps the target's classification parents, display anchor, scene and root status; `replace` hands
-the source's to the target. The other identity's classification parents are dropped, and children and other relations move to the target. `locations` are united under both operations: one entry per (`kind`, `placeId`), with sources united.
+`merge` (default) keeps the target's classification parents, display anchor and root status; `replace` hands
+the source's to the target. Under both, the target keeps its own scene or takes the source's when it has none, and two different scenes are refused. The other identity's classification parents are dropped, and children and other relations move to the target. `locations` are united under both operations: one entry per (`kind`, `placeId`), with sources united.
 
 Reduction applies only to the `membership` view, never to the lineage.
 `ancestry_subgraph` returns the shared ancestor nodes and the `classification`

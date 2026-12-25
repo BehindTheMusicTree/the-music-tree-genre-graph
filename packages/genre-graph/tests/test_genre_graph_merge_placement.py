@@ -107,6 +107,23 @@ def test_replace_hands_the_scene_of_the_source_to_the_target():
     assert merged.node(ref("T")).get("scene") == "underground"
 
 
+# Gold and Grow apply the same rule to curated merges: the scene follows the genre, not the surviving placement.
+@pytest.mark.parametrize("operation", ["merge", "replace"])
+@pytest.mark.parametrize(("source_scene", "target_scene"), [("commercial", None), (None, "commercial")])
+def test_the_only_scene_is_kept_under_either_operation(source_scene, target_scene, operation):
+    payload = build([genre("S", scene=source_scene), genre("T", scene=target_scene)], [], roots=("S", "T"))
+    merged = GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"), operation=operation)
+    assert merged.node(ref("T"))["scene"] == "commercial"
+
+
+def test_taking_a_scene_under_a_parent_that_is_not_split_is_refused():
+    payload = build(
+        [genre("Q"), genre("T"), genre("S", scene="commercial")], [classification("T", "Q")], roots=("Q", "S")
+    )
+    with pytest.raises(GraphValidationError, match="exactly one commercial and one underground"):
+        GenreGraph(payload).merged(ref("S"), ref("T"), provenance("m"))
+
+
 def test_scenes_that_differ_are_refused():
     payload = build(
         [genre("P"), genre("S", scene="commercial"), genre("T", scene="underground")],

@@ -545,11 +545,12 @@ class GenreGraph:
         """Return the graph where ``source`` is absorbed by ``target``.
 
         Idempotent: once ``source`` is gone the graph is returned unchanged. The placement keeper keeps its
-        classification parents, display anchor, scene and global root status: ``merge`` keeps the target's, ``replace``
-        hands the source's to the target. The other identity's classification parents are dropped. Children and other
-        relations of ``source`` move to ``target``. Locations are facts about the genre, not its placement: the target
-        receives those of both under either operation. A merge may not change the global state of any other node,
-        and either operation is refused when its result breaks a scene split.
+        classification parents, display anchor and global root status: ``merge`` keeps the target's, ``replace`` hands
+        the source's to the target. The other identity's classification parents are dropped. The target keeps its own
+        scene, or takes the source's when it has none, under either operation; two different scenes are refused.
+        Children and other relations of ``source`` move to ``target``. Locations are facts about the genre, not its
+        placement: the target receives those of both under either operation. A merge may not change the global state
+        of any other node, and either operation is refused when its result breaks a scene split.
         """
         if operation not in ("merge", "replace"):
             raise GraphValidationError(f"Unknown merge operation: {operation}")
