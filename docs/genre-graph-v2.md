@@ -65,7 +65,8 @@ classification alone yields no influence. `derivation` may share a directed pair
 no pair with `classification` or `influence`. Only a lineage edge counts toward
 classification parent cardinality; an `expression` relation grants access to its original like a lineage edge.
 
-Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420; `place.countries` and `locations` need the releases that add them, earlier ones refuse the payload). Upgrade the graph
+Use `the-music-tree-genre-graph` 0.12.0 or later with this contract (the derivation and expression scope rules of contract 9 need 0.14.0; a derivation sharing a pair with a classification or expression needs the release that contains #420; `place.countries` and `locations` need the releases that add them, earlier ones refuse the payload; the scene-split
+rule is checked from 0.18.0, earlier ones accept a broken split). Upgrade the graph
 package explicitly in every consumer that resolves it. Regenerate
 older snapshots that pair derivation with explicit influence before validating them
 with the new runtime. Replay an affected archived revision under its original
@@ -146,12 +147,18 @@ Normalization precedes the computation of the directly attributed overviews that
 
 An overview is umbrella exactly when it has an accepted `membership` child (a genre or an overview classified under it), regardless of its display parent and of the number of songs. Overviews carry no type or provenance, and a childless overview is not umbrella, even if it was `current` before contract 8. A supplied `isUmbrella` flag that contradicts this is rejected.
 
+A genre with a scene child is split: its lineage children are exactly one `commercial` and one `underground` genre,
+whatever their `displayParentId`. Regional expressions and overview memberships are not lineage children. A broken split
+is rejected. `scene_split_error(parent, scenes, complete=...)` gives the same rule to a consumer that holds only part of
+the graph: `complete=False` accepts a scene that is still missing. `GenreGraph.merged` therefore refuses either operation
+whose result breaks a split, such as one that takes a child out of a split or adds a child to one.
+
 A genre may also be umbrella. Its flag is curated, never derived from its children,
 but an umbrella genre must have at least one `classification` child: an umbrella
 genre without one is rejected, so the curated flag must be removed or a child
 restored. `GenreGraph.merged` keeps the target genre's own flag. Its `operation` decides whose placement survives:
-`merge` (default) keeps the target's classification parents, display anchor, scene and root status; `replace` hands
-the source's to the target. The other identity's classification parents are dropped, and children and other relations move to the target. `locations` are united under both operations: one entry per (`kind`, `placeId`), with sources united.
+`merge` (default) keeps the target's classification parents, display anchor and root status; `replace` hands
+the source's to the target. Under both, the target keeps its own scene or takes the source's when it has none, and two different scenes are refused. The other identity's classification parents are dropped, and children and other relations move to the target. `locations` are united under both operations: one entry per (`kind`, `placeId`), with sources united.
 
 Reduction applies only to the `membership` view, never to the lineage.
 `ancestry_subgraph` returns the shared ancestor nodes and the `classification`
