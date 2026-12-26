@@ -13,6 +13,17 @@
           "jsonpath": "$.package[?(@.name.value=='the-music-tree-genre-graph')].version"
         }
       ]
+    },
+    "packages/geography": {
+      "release-type": "python",
+      "component": "geography",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='the-music-tree-geography')].version"
+        }
+      ]
     }
   }
 }

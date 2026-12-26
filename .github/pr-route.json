@@ -2,11 +2,13 @@
   "skip_files": [
     "LICENSE",
     "packages/genre-graph/LICENSE",
+    "packages/geography/LICENSE",
     ".copier-answers.yml",
     ".pre-commit-config.yaml",
     ".release-please-manifest.json",
     "release-please-config.json",
     ".github/genre-graph-release-policy.json",
+    ".github/geography-release-policy.json",
     ".github/workflows/org-conformance.yml",
     ".github/workflows/pr-title.yml",
     ".github/workflows/release.yml"
@@ -22,6 +24,9 @@
     "README.md",
     "packages/genre-graph/README.md",
     "LICENSE",
-    "packages/genre-graph/LICENSE"
+    "packages/genre-graph/LICENSE",
+    "packages/geography/README.md",
+    "packages/geography/LICENSE",
+    "packages/geography/NOTICE"
   ]
 }

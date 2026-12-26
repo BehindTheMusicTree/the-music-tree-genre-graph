@@ -15,7 +15,7 @@ cd "$consumer_dir"
 printf "[pytest]\n" > pytest.ini
 for graph_artifact in "$repo_root"/dist/genre-graph/the_music_tree_genre_graph-*.{whl,tar.gz}; do
   uv venv --python "$graph_python" .venv
-  uv pip install --python .venv/bin/python "$graph_artifact" pytest==8.1.1
+  uv pip install --python .venv/bin/python "$graph_artifact" pytest==9.1.1
   .venv/bin/python -I -c '
 import importlib.util
 import sys

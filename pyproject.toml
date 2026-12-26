@@ -1,20 +1,22 @@
-# Virtual workspace root: tooling only. The publishable package lives in packages/genre-graph.
+# Virtual workspace root: tooling only. The publishable packages live in packages/.
 [tool.uv.workspace]
-members = ["packages/genre-graph"]
+members = ["packages/genre-graph", "packages/geography"]
 
 [dependency-groups]
 dev = [
     "mypy==1.18.2",
     "packaging",
     "pre-commit==4.5.1",
-    "pytest==8.1.1",
-    "pytest-cov==7.0.0",
-    "ruff==0.15.9",
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "ruff==0.15.20",
     "the-music-tree-genre-graph",
+    "the-music-tree-geography[processing]",
 ]
 
 [tool.uv.sources]
 the-music-tree-genre-graph = { workspace = true }
+the-music-tree-geography = { workspace = true }
 
 [tool.ruff]
 # Shared rule set vendored from hear-the-music-tree-api/baselines/ruff.toml.
@@ -54,11 +56,11 @@ module = "pytest"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["packages/genre-graph/tests"]
+testpaths = ["packages/genre-graph/tests", "packages/geography/tests"]
 addopts = "--cov --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml"
 
 [tool.coverage.run]
-source = ["packages/genre-graph/src"]
+source = ["packages/genre-graph/src", "packages/geography/src"]
 
 [tool.coverage.report]
 fail_under = 85
