@@ -752,7 +752,7 @@ requires-dist = [{ name = "jsonschema", specifier = "==4.26.0" }]
 
 [[package]]
 name = "the-music-tree-geohistory"
-version = "0.10.1"
+version = "0.11.0"
 source = { editable = "packages/geohistory" }
 
 [package.optional-dependencies]
