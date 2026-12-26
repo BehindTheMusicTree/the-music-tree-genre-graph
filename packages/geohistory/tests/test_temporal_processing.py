@@ -1,8 +1,8 @@
 import pytest
 import polars as pl
 
-from the_music_tree_geography.entity_succession import resolve_succession
-from the_music_tree_geography.entity_time_span import resolve_time_spans
+from the_music_tree_geohistory.entity_succession import resolve_succession
+from the_music_tree_geohistory.entity_time_span import resolve_time_spans
 
 CLAIM_SCHEMA = {"item_id": pl.String, "property": pl.String, "value": pl.String, "time_precision": pl.Int8}
 OVERRIDE_SCHEMA = {

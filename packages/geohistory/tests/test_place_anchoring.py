@@ -1,6 +1,6 @@
 import pytest
 
-from the_music_tree_geography import (
+from the_music_tree_geohistory import (
     AnchorResolution,
     AnchorTarget,
     PlaceEdge,

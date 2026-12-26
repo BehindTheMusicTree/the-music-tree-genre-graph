@@ -1,6 +1,6 @@
 import shapely
 
-from the_music_tree_geography.reference_land import IslandLandIndex
+from the_music_tree_geohistory.reference_land import IslandLandIndex
 
 
 def test_island_component_requires_unique_interior_hit_and_identity():
@@ -45,7 +45,7 @@ def test_touching_components_and_antimeridian_require_verified_identity():
 def test_physical_qid_and_independent_coordinate_must_identify_same_land():
     import polars as pl
 
-    from the_music_tree_geography.reference_land import reference_island_geometries
+    from the_music_tree_geohistory.reference_land import reference_island_geometries
 
     island, neighbor = shapely.box(0, 0, 4, 4), shapely.box(10, 0, 14, 4)
     admin = pl.DataFrame({"level": [0], "geometry_wkb": [shapely.union_all([island, neighbor]).wkb]})
@@ -66,7 +66,7 @@ def test_physical_qid_and_independent_coordinate_must_identify_same_land():
 
 
 def test_antimeridian_components_cannot_certify_a_complete_island():
-    from the_music_tree_geography.reference_land import IslandLandIndex
+    from the_music_tree_geohistory.reference_land import IslandLandIndex
 
     land = shapely.MultiPolygon([shapely.box(179, 0, 180, 1), shapely.box(-180, 0, -179, 1)])
     index = IslandLandIndex(land)
@@ -79,7 +79,7 @@ def test_antimeridian_components_cannot_certify_a_complete_island():
 def test_reference_frames_map_admin_and_identify_island_without_artifact_paths():
     import polars as pl
 
-    from the_music_tree_geography.reference_land import (
+    from the_music_tree_geohistory.reference_land import (
         reference_admin_geometries,
         reference_island_geometries,
         reference_land,
@@ -102,7 +102,7 @@ def test_missing_reference_country_fails_instead_of_inventing_land():
     import polars as pl
     import pytest
 
-    from the_music_tree_geography.reference_land import reference_land
+    from the_music_tree_geohistory.reference_land import reference_land
 
     with pytest.raises(ValueError, match="no admin-0 country"):
         reference_land(pl.DataFrame(schema={"level": pl.Int64, "geometry_wkb": pl.Binary}))

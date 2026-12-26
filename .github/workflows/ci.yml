@@ -59,11 +59,11 @@ jobs:
       - run: uv build --package the-music-tree-genre-graph --out-dir dist/genre-graph
       - run: bash scripts/check-graph-distributions.sh '${{ matrix.python }}'
 
-  geography-wheel:
+  geohistory-wheel:
     needs: [route]
     if: needs.route.outputs.applicable == 'true'
     timeout-minutes: 20
-    name: geography-wheel (Python ${{ matrix.python }})
+    name: geohistory-wheel (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -74,8 +74,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: uv build --package the-music-tree-geography --out-dir dist/geography
-      - run: bash scripts/check-geography-distributions.sh '${{ matrix.python }}'
+      - run: uv build --package the-music-tree-geohistory --out-dir dist/geohistory
+      - run: bash scripts/check-geohistory-distributions.sh '${{ matrix.python }}'
 
   actionlint:
     needs: [route]
@@ -99,7 +99,7 @@ jobs:
   tests-success:
     name: Tests success
     if: always()
-    needs: [route, pytest, pure-graph, geography-wheel, actionlint, coverage]
+    needs: [route, pytest, pure-graph, geohistory-wheel, actionlint, coverage]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

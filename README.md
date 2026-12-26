@@ -9,8 +9,8 @@ pipeline orchestration do not belong here.
 It ships two packages, each with its own version and PyPI release:
 
 - `the-music-tree-genre-graph`, in [`packages/genre-graph`](packages/genre-graph);
-- `the-music-tree-geography`, in [`packages/geography`](packages/geography): geographic evidence, historical scope
-  and reference land processing. See its [README](packages/geography/README.md).
+- `the-music-tree-geohistory`, in [`packages/geohistory`](packages/geohistory): geographic evidence, historical scope
+  and reference land processing. See its [README](packages/geohistory/README.md).
 
 The Django genre/tag/criteria kit that used to live here is now in `grow-the-music-tree-api`.
 
@@ -31,14 +31,14 @@ uv build --package the-music-tree-genre-graph --out-dir dist/genre-graph
 bash scripts/check-graph-distributions.sh 3.12   # or 3.14
 ```
 
-## Geography
+## Geohistory
 
 The base package depends on nothing; reference land processing, Wikidata statement classification and time-span
-transforms need the `processing` extra (Polars, Shapely). It is released with `geography-v<version>` tags.
+transforms need the `processing` extra (Polars, Shapely). It is released with `geohistory-v<version>` tags.
 
 ```bash
-uv build --package the-music-tree-geography --out-dir dist/geography
-bash scripts/check-geography-distributions.sh 3.12   # or 3.14
+uv build --package the-music-tree-geohistory --out-dir dist/geohistory
+bash scripts/check-geohistory-distributions.sh 3.12   # or 3.14
 ```
 
 ## Gold genre-tree schema

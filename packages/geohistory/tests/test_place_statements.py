@@ -1,7 +1,7 @@
 import polars as pl
 import pytest
 
-from the_music_tree_geography.place_statements import best_place_statements
+from the_music_tree_geohistory.place_statements import best_place_statements
 
 
 def inputs():

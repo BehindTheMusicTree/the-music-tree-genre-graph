@@ -1,4 +1,4 @@
-# TheMusicTree geography
+# TheMusicTree geohistory
 
 Geographic evidence and spatial processing extracted from the Apache-2.0
 `BehindTheMusicTree/the-music-tree-pipelines` geohistory pipeline.
@@ -70,8 +70,8 @@ tests of every package and `scripts/check.sh` runs lint and tests. Python 3.12 a
 built distributions:
 
 ```bash
-uv build --package the-music-tree-geography --out-dir dist/geography
-bash scripts/check-geography-distributions.sh 3.12   # or 3.14
+uv build --package the-music-tree-geohistory --out-dir dist/geohistory
+bash scripts/check-geohistory-distributions.sh 3.12   # or 3.14
 ```
 
 CI runs that script, which verifies base-wheel imports in an environment with no processing dependencies and runs the
@@ -79,10 +79,11 @@ test suite against the installed `processing` wheel outside the source checkout.
 
 ## Distribution
 
-Published to PyPI as `the-music-tree-geography`. Release Please opens a release PR on `main` from the `feat:`, `fix:`
-and `docs:` commits that touch `packages/geography`; CI auto-merges it, tags `geography-v<version>` and publishes the
+Published to PyPI as `the-music-tree-geohistory`. Release Please opens a release PR on `main` from the `feat:`, `fix:`
+and `docs:` commits that touch `packages/geohistory`; CI auto-merges it, tags `geohistory-v<version>` and publishes the
 wheel and sdist with Trusted Publishing. No GitHub Release is created and no runtime service or database is added.
 
-Versions up to 0.10.1 were released from the `the-music-tree-geography` repository under `v<version>` tags.
+Versions up to 0.10.1 were released as `the-music-tree-geography` (import `the_music_tree_geography`), from the repository
+of the same name under `v<version>` tags.
 Consumer version pins still require explicit approval; consumers can roll back by restoring their prior dependency
 and lockfile together.

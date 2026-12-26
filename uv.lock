@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 [manifest]
 members = [
     "the-music-tree-genre-graph",
-    "the-music-tree-geography",
+    "the-music-tree-geohistory",
 ]
 
 [manifest.dependency-groups]
@@ -17,7 +17,7 @@ dev = [
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "ruff", specifier = "==0.15.20" },
     { name = "the-music-tree-genre-graph", editable = "packages/genre-graph" },
-    { name = "the-music-tree-geography", extras = ["processing"], editable = "packages/geography" },
+    { name = "the-music-tree-geohistory", extras = ["processing"], editable = "packages/geohistory" },
 ]
 
 [[package]]
@@ -751,9 +751,9 @@ dependencies = [
 requires-dist = [{ name = "jsonschema", specifier = "==4.26.0" }]
 
 [[package]]
-name = "the-music-tree-geography"
+name = "the-music-tree-geohistory"
 version = "0.10.1"
-source = { editable = "packages/geography" }
+source = { editable = "packages/geohistory" }
 
 [package.optional-dependencies]
 processing = [

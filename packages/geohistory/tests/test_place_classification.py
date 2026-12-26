@@ -3,7 +3,7 @@ import json
 import polars as pl
 import pytest
 
-from the_music_tree_geography.place_classification import current_administrative_kinds
+from the_music_tree_geohistory.place_classification import current_administrative_kinds
 
 
 def statement(target, *, qualifiers=None, rank="normal"):

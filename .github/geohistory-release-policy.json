@@ -1,0 +1,15 @@
+{
+  "release_branch": "main",
+  "version": {
+    "path": "packages/geohistory/pyproject.toml",
+    "format": "toml",
+    "key": "project.version"
+  },
+  "mirrors": [],
+  "tag_prefix": "geohistory-v",
+  "changelog": "packages/geohistory/CHANGELOG.md",
+  "outputs": {
+    "github_release": false,
+    "packages": ["the-music-tree-geohistory"]
+  }
+}

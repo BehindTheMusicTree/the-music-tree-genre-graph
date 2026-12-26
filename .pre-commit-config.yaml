@@ -33,10 +33,10 @@ repos:
         types_or: [python, pyi]
         pass_filenames: false
         require_serial: true
-      # Geography is checked more strictly, and mypy reads one configuration per run.
-      - id: mypy-geography
-        name: mypy (geography)
-        entry: uv run --frozen --directory packages/geography python -m mypy
+      # Geohistory is checked more strictly, and mypy reads one configuration per run.
+      - id: mypy-geohistory
+        name: mypy (geohistory)
+        entry: uv run --frozen --directory packages/geohistory python -m mypy
         language: system
         types_or: [python, pyi]
         pass_filenames: false

@@ -14,14 +14,14 @@
         }
       ]
     },
-    "packages/geography": {
+    "packages/geohistory": {
       "release-type": "python",
-      "component": "geography",
+      "component": "geohistory",
       "extra-files": [
         {
           "type": "toml",
           "path": "/uv.lock",
-          "jsonpath": "$.package[?(@.name.value=='the-music-tree-geography')].version"
+          "jsonpath": "$.package[?(@.name.value=='the-music-tree-geohistory')].version"
         }
       ]
     }

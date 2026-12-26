@@ -1,4 +1,4 @@
-TheMusicTree geography
+TheMusicTree geohistory
 
 Extracted from BehindTheMusicTree/the-music-tree-pipelines, Apache License 2.0,
 commit d382634 (geohistory Silver processing and its tests).
@@ -12,3 +12,4 @@ distribution.
 
 Imported into BehindTheMusicTree/the-music-tree-core from
 BehindTheMusicTree/the-music-tree-geography, commit 11d3f66, version 0.10.1.
+Renamed here from the-music-tree-geography (import the_music_tree_geography) to the-music-tree-geohistory.

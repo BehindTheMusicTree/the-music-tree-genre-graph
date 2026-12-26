@@ -1,8 +1,8 @@
 # Publishing the pure genre graph
 
 This repository publishes two packages. This page covers `the-music-tree-genre-graph` (`packages/genre-graph`);
-`the-music-tree-geography` follows the same chain with its own policy, changelog, `geography-vX.Y.Z` tags and
-`tag-geography`, `build-geography` and `publish-geography` jobs. The graph is
+`the-music-tree-geohistory` follows the same chain with its own policy, changelog, `geohistory-vX.Y.Z` tags and
+`tag-geohistory`, `build-geohistory` and `publish-geohistory` jobs. The graph is
 released by release-please from `main` (`release-please-config.json`, `.release-please-manifest.json`) with
 `.github/genre-graph-release-policy.json`, its own changelog (`packages/genre-graph/CHANGELOG.md`) and
 `graph-vX.Y.Z` tags. Every job of `.github/workflows/release.yml` pins the same github-workflows commit.

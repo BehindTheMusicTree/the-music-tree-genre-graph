@@ -42,7 +42,7 @@ uv sync
 ```
 
 This repository is a uv workspace: the root holds tooling, and the publishable packages are
-`packages/genre-graph` (`the-music-tree-genre-graph`) and `packages/geography` (`the-music-tree-geography`). The former Django kit is maintained in `grow-the-music-tree-api`.
+`packages/genre-graph` (`the-music-tree-genre-graph`) and `packages/geohistory` (`the-music-tree-geohistory`). The former Django kit is maintained in `grow-the-music-tree-api`.
 
 ### 2. Branching
 
@@ -70,8 +70,8 @@ uv run ruff format --check .
 uv run mypy
 uv build --package the-music-tree-genre-graph --out-dir dist/genre-graph
 bash scripts/check-graph-distributions.sh 3.12   # or 3.14
-uv build --package the-music-tree-geography --out-dir dist/geography
-bash scripts/check-geography-distributions.sh 3.12   # or 3.14
+uv build --package the-music-tree-geohistory --out-dir dist/geohistory
+bash scripts/check-geohistory-distributions.sh 3.12   # or 3.14
 ```
 
 ### 4. Committing
@@ -114,7 +114,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    package that changed.
 2. CI arms squash auto-merge on the release PR, so it merges once the required checks pass, with no
    human review (to hold a release, disable auto-merge on the PR or close it). The `Release` workflow then tags
-   `graph-v<version>` or `geography-v<version>`, builds the distributions, and publishes them to PyPI (Trusted Publishing, environment `pypi`).
+   `graph-v<version>` or `geohistory-v<version>`, builds the distributions, and publishes them to PyPI (Trusted Publishing, environment `pypi`).
 3. A failed job is recovered with "Re-run failed jobs"; already published files are not re-uploaded.
 4. Consumers (`grow-the-music-tree-api`) re-pin their dependency on the released package to the new version.
 
