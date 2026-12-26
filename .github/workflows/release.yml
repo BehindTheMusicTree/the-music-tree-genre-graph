@@ -81,11 +81,77 @@ jobs:
           VERSION: ${{ needs.build-graph.outputs.version }}
           REGISTRY: ${{ needs.build-graph.outputs.registry }}
         run: python3 foundation/release/python-artifact.py verify the-music-tree-genre-graph "$VERSION" dist --registry "$REGISTRY"
+  tag-geohistory:
+    permissions:
+      contents: write
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/release-tag.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
+    with:
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      release-policy-path: .github/geohistory-release-policy.json
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  build-geohistory:
+    needs: tag-geohistory
+    # The tag is empty when this push carries no geohistory release; skipped dependents are handled below.
+    if: needs.tag-geohistory.outputs.tag != ''
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/publish-python.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
+    with:
+      release-tag: ${{ needs.tag-geohistory.outputs.tag }}
+      package-name: the-music-tree-geohistory
+      package-directory: packages/geohistory
+      release-policy-path: .github/geohistory-release-policy.json
+      python-version: "3.12"
+      artifact-name: geohistory-distributions
+  publish-geohistory:
+    timeout-minutes: 10
+    needs: [tag-geohistory, build-geohistory]
+    if: needs.tag-geohistory.outputs.tag != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/the-music-tree-geohistory
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: BehindTheMusicTree/github-workflows
+          ref: ${{ needs.build-geohistory.outputs.foundation-sha }}
+          path: foundation
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build-geohistory.outputs.artifact-name }}
+          path: dist
+      - name: Verify downloaded files and check PyPI retries
+        id: retry
+        env:
+          VERSION: ${{ needs.build-geohistory.outputs.version }}
+          REGISTRY: ${{ needs.build-geohistory.outputs.registry }}
+        run: python3 foundation/release/python-artifact.py prepare the-music-tree-geohistory "$VERSION" dist pending --registry "$REGISTRY"
+      - name: Publish missing distributions with Trusted Publishing
+        if: steps.retry.outputs.upload-needed == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pending/
+          skip-existing: false
+      - name: Verify the complete published file set
+        env:
+          VERSION: ${{ needs.build-geohistory.outputs.version }}
+          REGISTRY: ${{ needs.build-geohistory.outputs.registry }}
+        run: python3 foundation/release/python-artifact.py verify the-music-tree-geohistory "$VERSION" dist --registry "$REGISTRY"
   release-please:
-    # Explicit condition: the default success() also looks at transitive ancestors. Pushes without a graph tag
-    # skip publish-graph by design and must still reconcile the release PR; with a tag, publish must have succeeded.
-    needs: [tag-graph, publish-graph]
-    if: ${{ !cancelled() && needs.tag-graph.result == 'success' && (needs.tag-graph.outputs.tag == '' || needs.publish-graph.result == 'success') }}
+    # Explicit condition: the default success() also looks at transitive ancestors. Pushes without a package tag
+    # skip its publish job by design and must still reconcile the release PR; with a tag, publish must have succeeded.
+    needs: [tag-graph, publish-graph, tag-geohistory, publish-geohistory]
+    if: >-
+      ${{ !cancelled()
+      && needs.tag-graph.result == 'success' && (needs.tag-graph.outputs.tag == '' || needs.publish-graph.result == 'success')
+      && needs.tag-geohistory.result == 'success' && (needs.tag-geohistory.outputs.tag == '' || needs.publish-geohistory.result == 'success') }}
     uses: BehindTheMusicTree/github-workflows/.github/workflows/release-please.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
     with:
       app-id: ${{ vars.RELEASE_PR_APP_ID }}
@@ -93,5 +159,6 @@ jobs:
       auto-merge: true
       release-policies: |
         .github/genre-graph-release-policy.json
+        .github/geohistory-release-policy.json
     secrets:
       release-pr-app-private-key: ${{ secrets.RELEASE_PR_APP_PRIVATE_KEY }}

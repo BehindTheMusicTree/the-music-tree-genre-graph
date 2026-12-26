@@ -30,7 +30,7 @@ Currently this project has a solo maintainer, but the role may expand as the pro
 
 #### Prerequisites
 
-- Python 3.14 (the graph package supports 3.12+)
+- Python 3.14 (the packages support 3.12+)
 - [uv](https://docs.astral.sh/uv/)
 
 #### Installation
@@ -41,8 +41,8 @@ cd the-music-tree-core
 uv sync
 ```
 
-This repository is a uv workspace: the root holds tooling, and the publishable package is
-`packages/genre-graph` (`the-music-tree-genre-graph`). The former Django kit is maintained in `grow-the-music-tree-api`.
+This repository is a uv workspace: the root holds tooling, and the publishable packages are
+`packages/genre-graph` (`the-music-tree-genre-graph`) and `packages/geohistory` (`the-music-tree-geohistory`). The former Django kit is maintained in `grow-the-music-tree-api`.
 
 ### 2. Branching
 
@@ -62,7 +62,7 @@ There is no automated branch-name enforcement — these prefixes are a conventio
 uv run pytest
 ```
 
-Tests live in `packages/genre-graph/tests`. CI runs the same checks through `scripts/check.sh`. Also run these before opening a PR:
+Tests live in each package's `tests` directory. CI runs the same checks through `scripts/check.sh`. Also run these before opening a PR:
 
 ```bash
 uv run ruff check .
@@ -70,6 +70,8 @@ uv run ruff format --check .
 uv run mypy
 uv build --package the-music-tree-genre-graph --out-dir dist/genre-graph
 bash scripts/check-graph-distributions.sh 3.12   # or 3.14
+uv build --package the-music-tree-geohistory --out-dir dist/geohistory
+bash scripts/check-geohistory-distributions.sh 3.12   # or 3.14
 ```
 
 ### 4. Committing
@@ -95,7 +97,7 @@ Use imperative mood, keep the summary under ~70 characters, include issue IDs wh
 Before opening a PR:
 
 - ✅ `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, and `uv run pytest` pass
-- ✅ New graph behaviour has corresponding tests in `packages/genre-graph/tests`
+- ✅ New behaviour has corresponding tests in the package's `tests` directory
 - ✅ The PR title is a valid Conventional Commit (it drives the release notes; do not edit `CHANGELOG.md` by hand)
 - ✅ `README.md` and `docs/` updated if the package's scope or usage changed
 - ✅ No secrets, large files, or accidental commits
@@ -107,14 +109,14 @@ Before opening a PR:
 
 Releases are automated with [release-please](https://github.com/googleapis/release-please) on `main`:
 
-1. Merging Conventional-Commit PRs that touch `packages/genre-graph` makes the `Release` workflow open or update
-   a single release PR. It bumps `packages/genre-graph/pyproject.toml` (and `uv.lock`) and writes
-   `packages/genre-graph/CHANGELOG.md`.
+1. Merging Conventional-Commit PRs that touch a package under `packages/` makes the `Release` workflow open or update
+   a single release PR. It bumps the `pyproject.toml` (and `uv.lock`) and writes the `CHANGELOG.md` of each
+   package that changed.
 2. CI arms squash auto-merge on the release PR, so it merges once the required checks pass, with no
    human review (to hold a release, disable auto-merge on the PR or close it). The `Release` workflow then tags
-   `graph-v<version>`, builds the distributions, and publishes them to PyPI (Trusted Publishing, environment `pypi`).
+   `graph-v<version>` or `geohistory-v<version>`, builds the distributions, and publishes them to PyPI (Trusted Publishing, environment `pypi`).
 3. A failed job is recovered with "Re-run failed jobs"; already published files are not re-uploaded.
-4. Consumers (`grow-the-music-tree-api`) re-pin their dependency on this package to the new version.
+4. Consumers (`grow-the-music-tree-api`) re-pin their dependency on the released package to the new version.
 
 Do not create or push tags locally.
 
