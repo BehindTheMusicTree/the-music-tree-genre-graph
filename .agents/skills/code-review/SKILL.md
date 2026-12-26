@@ -1,10 +1,10 @@
 ---
 name: code-review
-description: Repository-specific context for reviewing pull requests in the-music-tree-genre-kit. Use this whenever reviewing changes to the packages/genre-graph distribution (the pure semantic genre graph, its schema, validation and tests).
+description: Repository-specific context for reviewing pull requests in the-music-tree-core. Use this whenever reviewing changes to the packages/genre-graph distribution (the pure semantic genre graph, its schema, validation and tests).
 license: MIT
 ---
 
-`the-music-tree-genre-kit` is now a graph-only repository. Its only shipped artifact is the pure Python distribution `the-music-tree-genre-graph` in `packages/genre-graph` (jsonschema as the sole runtime dependency, no Django). The Django kit that used to live here was absorbed by `grow-the-music-tree-api`; do not reintroduce Django models, serializers, migrations or settings into this repository.
+`the-music-tree-core` hosts pure Python domain libraries. Its only shipped artifact is the pure Python distribution `the-music-tree-genre-graph` in `packages/genre-graph` (jsonschema as the sole runtime dependency, no Django). The Django kit that used to live here was absorbed by `grow-the-music-tree-api`; do not reintroduce Django models, serializers, migrations or settings into this repository.
 
 ## Scope boundary
 
