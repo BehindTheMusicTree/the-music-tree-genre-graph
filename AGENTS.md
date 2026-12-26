@@ -2,7 +2,8 @@
 
 ## What this is
 
-A graph-only repository. Its shipped artifact is `packages/genre-graph`, the pure Python distribution
+Pure Python domain libraries used by both the pipelines and Grow (repository `the-music-tree-core`, formerly
+`the-music-tree-genre-graph`). Its shipped artifact is `packages/genre-graph`, the pure Python distribution
 `the-music-tree-genre-graph` (jsonschema only, no Django, no database). The Django genre/tag/criteria kit
 that used to live here was absorbed by `grow-the-music-tree-api` (#876); do not add Django code back.
 Not a deployable service.

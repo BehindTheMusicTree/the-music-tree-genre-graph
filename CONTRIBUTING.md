@@ -36,12 +36,12 @@ Currently this project has a solo maintainer, but the role may expand as the pro
 #### Installation
 
 ```bash
-git clone https://github.com/BehindTheMusicTree/the-music-tree-genre-graph.git
-cd the-music-tree-genre-graph
+git clone https://github.com/BehindTheMusicTree/the-music-tree-core.git
+cd the-music-tree-core
 uv sync
 ```
 
-This repository is a graph-only uv workspace: the root holds tooling, and the publishable package is
+This repository is a uv workspace: the root holds tooling, and the publishable package is
 `packages/genre-graph` (`the-music-tree-genre-graph`). The former Django kit is maintained in `grow-the-music-tree-api`.
 
 ### 2. Branching
